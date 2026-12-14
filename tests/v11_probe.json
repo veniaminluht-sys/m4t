@@ -1,0 +1,361 @@
+{
+ "views": {
+  "ready": {
+   "len": 1996,
+   "h1": "EI OLE VALMIS"
+  },
+  "plan": {
+   "len": 604,
+   "h1": "Lennuplaan"
+  },
+  "wx": {
+   "len": 1496,
+   "h1": "Ilm"
+  },
+  "air": {
+   "len": 2685,
+   "h1": "Õhuruum"
+  },
+  "risk": {
+   "len": 481,
+   "h1": "Riskianalüüs"
+  },
+  "chk": {
+   "len": 2016,
+   "h1": "Kontroll-leht"
+  },
+  "flight": {
+   "len": 341,
+   "h1": ""
+  },
+  "log": {
+   "len": 280,
+   "h1": "Lennupäevik"
+  },
+  "help": {
+   "len": 1865,
+   "h1": "Juhend"
+  },
+  "settings": {
+   "len": 2347,
+   "h1": "Seaded"
+  }
+ },
+ "scenarios": {
+  "fresh": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm, õhuruum, riskid, kontroll",
+   "g": {
+    "wx": "missing | Asukoht puudub",
+    "air": "missing | Asukoht puudub",
+    "risk": "unchecked | Hindamata",
+    "chk": "unchecked | 0 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 4 pooleli"
+  },
+  "all_done": {
+   "v": "caution",
+   "h": "Kontrollnimekiri läbitud · andmestik kontrollimata",
+   "s": "Õhuruumi andmestik (AIP AMDT 09/2026) pole ametlikult kontrollitud. Kontrolli EANS Droonikaarti ja NOTAM-e. Otsus on piloodil.",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "caution",
+   "btnText": "Kontrolli ametlikud allikad · edasi"
+  },
+  "auto_wx_no_confirm": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "partial | Automaatne hinnang: piirides · kinnita",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "wx_stale_6h": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "stale | Andmed 6 h vanad",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "wx_other_location": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "stale | Ilm on teise asukoha kohta · lae uuesti",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "wx_missing": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "missing | Ilmaandmeid pole",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "wx_partial": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "partial | 1 põhivälja puudu",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "wx_stop_wind": {
+   "v": "stop",
+   "h": "Lendu ei alusta",
+   "s": "Ilm: Tuul üle tootja piiri",
+   "g": {
+    "wx": "stop | Tuul üle tootja piiri",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · vaata üle"
+  },
+  "wx_warn_unconfirmed": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "warn | Hoiatused, kinnita",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "air_unchecked": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: õhuruum",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "unchecked | andmestikus alasid pole · kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "air_partial": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: õhuruum",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "partial | andmestikus alasid pole · 2 / 5 vastatud",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "air_answered_unconfirmed": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: õhuruum",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnita",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "air_red_answer": {
+   "v": "stop",
+   "h": "Lendu ei alusta",
+   "s": "Õhuruum: Punane vastus: sel kujul ei lennata",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "stop | Punane vastus: sel kujul ei lennata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · vaata üle"
+  },
+  "no_location": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm, õhuruum",
+   "g": {
+    "wx": "missing | Asukoht puudub",
+    "air": "missing | Asukoht puudub",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 2 pooleli"
+  },
+  "risk_partial": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: riskid",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "partial | 1 / 12 hinnatud",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "risk_unconfirmed": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: riskid",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "warn | 12 kõrget · kinnita meetmed",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "chk_bad": {
+   "v": "stop",
+   "h": "Lendu ei alusta",
+   "s": "Kontroll: 1 probleemi",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "stop | 1 probleemi"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · vaata üle"
+  },
+  "chk_partial": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: kontroll",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "partial | 28 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "chk_auto_wx_only_unconfirmed_wx": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm, kontroll",
+   "g": {
+    "wx": "partial | Automaatne hinnang: piirides · kinnita",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "partial | 25 / 29 · 4 ootab ilma kinnitust"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 2 pooleli"
+  },
+  "forecast_time_not_covered": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "missing | Prognoos ei kata plaanitud aega",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "all_done_dataset_verified": {
+   "v": "ok",
+   "h": "Kontrollnimekiri läbitud",
+   "s": "Ametlikud kontrollid ja piloodi otsus on vajalikud. Rakendus ei anna lennuluba.",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "ok | andmestikus alasid pole · kinnitatud",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "go",
+   "btnText": "Lennuvaatesse · otsus on piloodil"
+  },
+  "verified_wx_stale": {
+   "v": "open",
+   "h": "Ei ole valmis",
+   "s": "Pooleli: ilm",
+   "g": {
+    "wx": "stale | Andmed 6 h vanad",
+    "air": "ok | andmestikus alasid pole · kinnitatud",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "held",
+   "btnText": "Start ootel · 1 pooleli"
+  },
+  "verified_in_previous_cycle": {
+   "v": "caution",
+   "h": "Kontrollnimekiri läbitud · andmestik kontrollimata",
+   "s": "Õhuruumi andmestik (AIP AMDT 09/2026) pole ametlikult kontrollitud. Kontrolli EANS Droonikaarti ja NOTAM-e. Otsus on piloodil.",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "caution",
+   "btnText": "Kontrolli ametlikud allikad · edasi"
+  },
+  "verified_without_verifier": {
+   "v": "caution",
+   "h": "Kontrollnimekiri läbitud · andmestik kontrollimata",
+   "s": "Õhuruumi andmestik (AIP AMDT 09/2026) pole ametlikult kontrollitud. Kontrolli EANS Droonikaarti ja NOTAM-e. Otsus on piloodil.",
+   "g": {
+    "wx": "ok | Kinnitatud",
+    "air": "warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata",
+    "risk": "ok | Madalad",
+    "chk": "ok | 29 / 29"
+   },
+   "btn": "caution",
+   "btnText": "Kontrolli ametlikud allikad · edasi"
+  }
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "external_requests": []
+}
