@@ -77,6 +77,12 @@ const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">
 const SW={ok:"OK",warn:"Hoiatus",partial:"Pooleli",stale:"Aegunud",missing:"Andmed puuduvad",unchecked:"Kontrollimata",stop:"Ei sobi"};
 const FILL={ok:1,warn:.72,partial:.5,stale:.32,missing:0,unchecked:0,stop:1};
 const chip=s=>`<span class="chip ${s}"><i class="mk"></i>${SW[s]}</span>`;
+/* Andmete usaldusolekud. Iga olekut eristab ikooni kuju, värv ja ekraanilugejale nimi, mitte ainult värv.
+   ver = kontrollitud ametliku allika vastu · unv = kontrollimata · stale = võib olla aegunud · na = puudub · err = päring või tehniline viga
+   on = süsteemi osa töötab (diagnostika, mitte andmete kontroll) */
+const TRUST={ver:"Kontrollitud",unv:"Kontrollimata",stale:"Aegunud",na:"Puudub",err:"Viga",on:"Töötab"};
+const TRI={ver:'<path d="M3.5 8.4l2.9 2.9L12.6 5"/>',unv:'<circle cx="8" cy="8" r="4.8" stroke-dasharray="2.2 1.8"/>',stale:'<circle cx="8" cy="8" r="5"/><path d="M8 5.2v3l2.1 1.4"/>',na:'<path d="M3.8 8h8.4"/>',err:'<path d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8"/>',on:'<circle cx="8" cy="8" r="2.6" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="5.2" opacity=".45"/>'};
+const tchip=(k,t)=>`<span class="ts ts-${k}"><svg viewBox="0 0 16 16" aria-hidden="true">${TRI[k]}</svg><span class="sr">${TRUST[k]}: </span>${esc(t==null?TRUST[k]:t)}</span>`;
 const prov=a=>`<span class="prov">${a.filter(Boolean).map(esc).join("<i>·</i>")}</span>`;
 
 /* ---------- kontroll-leht: 7 rühma (õhuruumi küsimused on Õhuruumi ekraanil) ---------- */
@@ -283,6 +289,7 @@ const hasLoc=()=>num(S.plan.lat)!=null&&num(S.plan.lon)!=null;
 const fmtN=(n,d=1)=>n==null?"—":Number(n).toFixed(d).replace(".",",");
 const ago=t=>{if(!t)return"";const m=Math.round((now()-t)/60000);return m<1?"just nüüd":m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" p"};
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const ltime=()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()+" "+hhmm(d)};
 const utc=()=>{const d=new Date();return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")+"Z"};
 
 /* ilm: 0..3 tase iga teguri kohta (sama loogika mis MATRiCE 4T-s) */
@@ -491,20 +498,31 @@ const ROUTES={ready:"Valmidus",plan:"Plaan",wx:"Ilm",air:"Õhuruum",risk:"Riskid
 const RIC={ready:"ready",plan:"plan",wx:"wx",air:"air",risk:"risk",chk:"chk",flight:"flight",log:"after",help:"learn",settings:"settings",inc:"doc"};
 function header(){
   const L=hasLoc();
-  $("#hd").innerHTML=`<button class="mark" data-go="ready" aria-label="Valmidus">${ic("hex","sm")}M4T</button>
+  const Y=sysState(),sb=[["GPS","gps","plan"],["Ilm","wx","wx"],["Õhuruum","air","air"],["Salvestus","store","settings"]];
+  $("#hd").innerHTML=`<button class="mark" data-go="ready" aria-label="Juhtimine">${ic("hex","sm")}M4T</button><span class="ver mono" title="Rakenduse versioon">v${esc(VERSION.replace(/^\d{4}\.\d{2}\.\d{2}-v/,""))}</span>
    <div class="loc" data-go="plan" role="button" tabindex="0" aria-label="Asukoht ja plaan">${L?`<b>${esc(S.plan.name||"Nimetu ala")}${S.plan.goal?" · "+esc(S.plan.goal):""}</b><span>${fmtN(num(S.plan.lat),4)} N · ${fmtN(num(S.plan.lon),4)} E · ${esc(S.plan.locSrc||"käsitsi")} · ${ago(S.plan.locAt)}</span>`:`<b style="color:var(--unknown)">Asukoht puudub</b><span>Puuduta, et lisada</span>`}</div>
-   ${navigator.onLine?"":`<span class="netoff" title="Ilma ei saa uuendada. Andmed on viimasest laadimisest.">VÕRGUTA</span>`}<span class="clock" data-utc>${utc()}</span>
+   <div class="sbar" role="group" aria-label="Andmete olek">${sb.map(([n,k,r])=>`<button class="sbi" data-go="${r}" title="${esc(Y[k].d||"")}"><span class="sbk">${n}</span>${tchip(Y[k].k,Y[k].v)}</button>`).join("")}</div>
+   ${navigator.onLine?"":`<span class="netoff" title="Ilma ei saa uuendada. Andmed on viimasest laadimisest.">VÕRGUTA</span>`}<span class="clock"><span class="cld" data-lt>${ltime()}</span><span data-utc>${utc()}</span></span>
    <button class="ib" data-go="settings" aria-label="Seaded">${ic("settings")}</button><button class="ib" data-a="pal" aria-label="Otsing ja käsklused">${ic("search")}</button>
    <button class="sosb" data-a="sos" aria-label="Hädaolukord">${ic("sos","sm")}SOS</button>`;
 }
+/* Külgmenüü: lauaarvutis kõik moodulid rühmadena, telefonis viis põhietappi (ülejäänud on juhtimistöölaual). */
+const NAVI=[["g","Ettevalmistus"],["ready","Juhtimine","Valmidus","ready"],["plan","Lennuplaan","Plaan","plan"],["wx","Ilm","","wx"],["air","Õhuruum","","air"],["risk","Riskid","","risk"],["chk","Kontroll-leht","","chk"],
+ ["g","Operatsioon"],["flight","Lend","Lend","flight"],["log","Lennupäevik","Päevik","after"],["inc","Intsidendid","","doc"],["g","Süsteem"],["help","Juhend","Juhend","learn"],["settings","Seaded","","settings"]];
 function nav(){
-  const G=gates(),cur=["wx","air","risk","chk"].includes(U.r)?"ready":U.r==="inc"?"log":U.r;
-  const v=verdict(G),dot=v.k==="ok"?"ok":v.k==="stop"?"stop":v.k==="caution"?"warn":"partial";
-  const items=[["plan","Plaan"],["ready","Valmidus"],["flight","Lend"],["log","Päevik"],["help","Juhend"]];
-  $("#nav").innerHTML=items.map(([k,n])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':""}>${ic(RIC[k],"")}<span>${n}</span>${k==="ready"?`<span class="dot chip ${dot}"><i class="mk"></i><span class="sr">${esc({ok:"läbitud",stop:"ei sobi",warn:"andmestik kontrollimata",partial:"pooleli"}[dot])}</span></span>`:""}${k==="flight"&&S.flight.run?`<span class="dot chip ok"><i class="mk"></i><span class="sr">lend käib</span></span>`:""}</button>`).join("")
-   +`<div class="sep"></div><button class="wide-only" data-go="settings" ${U.r==="settings"?'aria-current="page"':""}>${ic("settings")}<span>Seaded</span></button>`;
+  const G=gates(),v=verdict(G),dot=v.k==="ok"?"ok":v.k==="stop"?"stop":v.k==="caution"?"warn":"partial";
+  const incOn=U.r==="inc"||(U.r==="log"&&U.lf==="inc"),cur=incOn?"inc":U.r;
+  const par=["wx","air","risk","chk"].includes(U.r)?"ready":incOn?"log":"";
+  const sr={ok:"läbitud",stop:"ei sobi",warn:"andmestik kontrollimata",partial:"pooleli",stale:"aegunud",missing:"andmed puuduvad",unchecked:"kontrollimata"};
+  const dt=st=>`<span class="dot chip ${st}"><i class="mk"></i><span class="sr">${esc(sr[st]||SW[st]||st)}</span></span>`;
+  $("#nav").innerHTML=NAVI.map(x=>{
+   if(x[0]==="g")return `<div class="ngh wide-only" aria-hidden="true">${esc(x[1])}</div>`;
+   const [k,n,m,i]=x,wide=!m,g=G[k];
+   const st=k==="ready"?dt(dot):g?dt(g.st):k==="flight"&&S.flight.run?dt("ok"):"";
+   return `<button ${k==="inc"?'data-a="navinc"':`data-go="${k}"`} class="n-${k}${wide?" wide-only":""}${par===k?" par":""}" ${cur===k?'aria-current="page"':""}>${ic(i,"")}<span class="nl">${n}</span>${m?`<span class="nm">${m}</span>`:""}${st}</button>`}).join("");
 }
-function pghd(title,icn,right=""){return `<div class="pghd"><h1>${ic(icn,"lg")}${esc(title)}</h1><div class="row">${right}</div></div>`}
+const RCODE={ready:"00",plan:"01",wx:"02",air:"03",risk:"04",chk:"05",flight:"06",log:"07",inc:"08",help:"09",settings:"10"};
+function pghd(title,icn,right=""){return `<div class="pghd"><div class="pgt"><span class="pgc mono" aria-hidden="true">M4T / ${RCODE[U.r]||"—"}</span><h1>${ic(icn,"lg")}${esc(title)}</h1></div><div class="row">${right}</div></div>`}
 
 /* ---------- VALMIDUS ---------- */
 function scopeSvg(){
@@ -570,13 +588,78 @@ function wsRisk(G){
    <p class="gpf">${hi.length?"Kõrge: "+hi.map(r=>esc(r[1])).join(", "):u===RISKS.length?"Riske pole veel hinnatud.":"Kõrgeks hinnatud riske pole."}</p></section>`}
 function wsTimeline(){
   const ev=S.ev.slice(0,8),fl=S.log.slice(0,3);
-  return `<section class="panel gl" data-area="tl" aria-label="Lennutegevuse ajajoon">${gpHead("05","Tegevuse ajajoon","timer","","log")}
-   <div class="tlg"><ol class="tl">${ev.length?ev.map(e=>`<li class="${e.st||""}"><span class="mono">${hhmm(e.t)}</span><b class="mono">${esc(e.k)}</b><span>${esc(e.msg)}</span></li>`).join(""):`<li><span>Sündmusi pole. Alusta plaanist.</span></li>`}</ol>
+  return `<section class="panel gl" data-area="tl" aria-label="Lennutegevuse ajajoon">${gpHead("06","Viimased tegevused","timer","","log")}
+   <div class="tlg"><ol class="tl noaux">${ev.length?ev.map(e=>`<li class="${e.st||""}"><span class="mono">${hhmm(e.t)}</span><b class="mono">${esc(e.k)}</b><span>${esc(e.msg)}</span></li>`).join(""):`<li><span>Sündmusi pole. Alusta plaanist.</span></li>`}</ol>
    <div class="tlf"><span class="lbl">Viimased lennud</span>${fl.length?fl.map(l=>`<button class="tlr" data-a="logopen" data-id="${esc(l.id)}"><span class="mono">${String(l.n).padStart(3,"0")}</span><span>${esc(l.loc||"—")}<small class="mono">${new Date(l.start).toLocaleDateString("et-EE")} · ${hhmm(l.start)} · ${Math.max(1,Math.round(l.dur/60))} min</small></span></button>`).join(""):`<p class="gpf">Päevikus lende pole.</p>`}</div></div></section>`}
+/* ---------- Süsteemi ja andmeallikate olek: ainult tegelikud väärtused, puuduv on „puudub“ ---------- */
+function sysState(){
+  const P=S.plan,L=hasLoc(),G=gates(),d=dsAir(),A=APP_META.datasets.airspace,C=APP_META.datasets.contacts,t=now(),src=String(P.locSrc||"");
+  const gps=U.gpsErr&&(!L||U.gpsErr.t>(P.locAt||0))?{k:"err",v:"GPS viga "+U.gpsErr.code,d:"GPS-i päring ebaõnnestus "+hhmm(U.gpsErr.t)}
+   :!L?{k:"na",v:"asukoht puudub",d:"Lisa asukoht lennuplaanis"}
+   :src.startsWith("GPS")?{k:t-(P.locAt||0)>30*60e3?"stale":"on",v:"GPS · "+ago(P.locAt),d:"Seadme GPS · "+fmtN(num(P.lat),5)+" N, "+fmtN(num(P.lon),5)+" E · "+hhmm(P.locAt)}
+   :{k:"unv",v:"käsitsi",d:"Käsitsi sisestatud asukoht"+(P.locAt?" · "+hhmm(P.locAt):"")};
+  const hasWx=Object.keys(S.wx.f||{}).length>0;
+  const wx=U.wxErr?{k:"err",v:"päring ebaõnnestus",d:"Open-Meteo: "+U.wxErr.m}
+   :!hasWx?{k:"na",v:"pole laaditud",d:"Ilmaandmeid pole laaditud"}
+   :G.wx.st==="stale"?{k:"stale",v:G.wx.sum,d:(S.wx.src||"")+(S.wx.at?" · päring "+hhmm(S.wx.at):"")}
+   :S.wx.confirmed?{k:"on",v:"kinnitatud "+hhmm(S.wx.confirmed),d:(S.wx.src||"")+" · piloot kinnitas "+hhmm(S.wx.confirmed)}
+   :{k:"unv",v:"kinnitamata",d:(S.wx.src||"")+" · piloot pole kinnitanud"};
+  const air={k:d.ok?"ver":d.k==="stale"?"stale":"unv",v:A.ref,d:d.label+(d.behind?" · "+d.behind+" uuemat AIRAC-tsüklit":"")};
+  const con={k:C.status==="verified"&&C.verifiedAt?"ver":"unv",v:"lähtekood "+fmtDay(C.claimedCheck),d:"Hädaabinumbrid ja SOS-juhised: selles versioonis uuesti kontrollimata"};
+  let bytes=0;try{bytes=(localStorage.getItem(KEY)||"").length}catch(e){}
+  const store=saveErr?{k:"err",v:"ei salvestu",d:"Salvestamine ebaõnnestus: andmed kehtivad ainult selle seansi lõpuni"}:{k:"on",v:"kohalik · "+(bytes/1024).toFixed(1)+" kB",d:"Andmed on ainult selles seadmes (localStorage)"};
+  const ph=window.indexedDB?{k:"on",v:"IndexedDB",d:"Fotod on ainult selles seadmes"}:{k:"na",v:"pole saadaval",d:"Fotosid ei saa selles brauseris salvestada"};
+  const net=navigator.onLine?{k:"on",v:"võrgus",d:"Ilma saab uuendada"}:{k:"na",v:"võrguta",d:"Andmed on viimasest laadimisest"};
+  const swc=("serviceWorker" in navigator)&&navigator.serviceWorker.controller;
+  const off=swc?{k:"on",v:"puhver aktiivne",d:"Rakendus avaneb ka võrguta"}:{k:"na",v:"puhver puudub",d:window.isSecureContext&&("serviceWorker" in navigator)?"Võrguta puhver valmib pärast järgmist laadimist":"Brauser ei toeta võrguta puhvrit"};
+  return{gps,wx,air,con,store,ph,net,off};
+}
+/* Operatiivsed hoiatused: tuletatud ainult väravatest, plaanist ja süsteemi olekust */
+function opAlerts(G){
+  const a=[],P=S.plan,d=dsAir(),A=APP_META.datasets.airspace,b=batLimit(),need=Math.ceil((num(P.dur)||0)/(b.sec/60))+1;
+  GATES.forEach(x=>{if(G[x.id].st==="stop")a.push(["stop",x.n+": "+G[x.id].sum,x.r])});
+  if(saveErr)a.push(["stop","Salvestamine ebaõnnestus. Andmed kehtivad ainult selle seansi lõpuni.","settings"]);
+  if(!hasLoc())a.push(["missing","Asukoht puudub. Ilma ja õhuruumi ei saa hinnata.","plan"]);
+  if(U.wxErr)a.push(["stop","Ilmapäring ebaõnnestus: "+U.wxErr.m,"wx"]);else if(G.wx.st==="stale")a.push(["stale","Ilm: "+G.wx.sum,"wx"]);
+  if(!d.ok)a.push([d.k==="stale"?"stale":"warn","Õhuruumi andmestik "+A.ref+": "+d.label.toLowerCase()+(d.behind?" · "+d.behind+" uuemat AIRAC-tsüklit":""),"air"]);
+  if(num(P.alt)>120)a.push(["warn","Plaanitud kõrgus "+P.alt+" m on üle 120 m.","plan"]);
+  if(need>(num(P.bats)||0))a.push(["warn","Akusid on vähem kui plaan vajab ("+(num(P.bats)||0)+" / "+need+").","plan"]);
+  if(!navigator.onLine)a.push(["missing","Võrguta: ilma ei saa uuendada.","wx"]);
+  GATES.forEach(x=>{const g=G[x.id];if(!["ok","stop"].includes(g.st)&&!(x.id==="wx"&&(G.wx.st==="stale"))&&!g.dsOnly)a.push([g.st==="warn"?"warn":"partial",x.n+": "+g.sum,x.r])});
+  return a;
+}
+function wsAlerts(G){const a=opAlerts(G),n=a.filter(x=>x[0]==="stop").length;
+  return `<section class="panel gl" data-area="al" aria-label="Operatiivsed hoiatused">${gpHead("05","Operatiivsed hoiatused","info",`<span class="mono${n?" sb-stop":""}">${a.length}</span>`)}
+   ${a.length?`<ul class="alr">${a.map(([k,t,r])=>`<li><button class="alb ${k}" data-go="${r}">${chip(k)}<span>${esc(t)}</span>${ic("chev","sm")}</button></li>`).join("")}</ul>`:`<p class="gpf">Aktiivseid hoiatusi pole. See ei asenda ametlikke kontrolle.</p>`}</section>`}
+/* Andmeallikad, andmestiku kontroll ja süsteemi diagnostika (parem infopaneel; kitsamal ekraanil töölaual) */
+function srcRows(Y){
+  const W=S.wx,A=APP_META.datasets.airspace,row=(n,y,extra="")=>`<li><span class="axn">${esc(n)}</span>${tchip(y.k,y.v)}<small>${esc(y.d||"")}${extra}</small></li>`;
+  return row("Õhuruumi andmestik",Y.air,` · kehtib ${esc(fmtDay(A.effective))}`)
+   +row("Ilm · Open-Meteo",Y.wx,W.vt?` · prognoos ${esc(dtTxt(W.vt))}`:"")
+   +row("Asukoht",Y.gps)+row("Hädaabikontaktid",Y.con)}
+function verRows(){const A=APP_META.datasets.airspace,d=dsAir(),c=d.cycle;
+  return `<dl class="axd"><dt>Väljaanne</dt><dd class="mono">${esc(A.ref)}</dd><dt>Kehtib alates</dt><dd class="mono">${esc(fmtDay(A.effective))}</dd><dt>Koostatud</dt><dd class="mono">${esc(fmtDay(A.compiled))}</dd>
+   <dt>Kontrollija</dt><dd>${A.verifiedBy?esc(A.verifiedBy)+" · <span class=\"mono\">"+esc(fmtDay(A.verifiedAt))+"</span>":"<span class=\"na\">puudub</span>"}</dd>
+   <dt>AIRAC praegu</dt><dd class="mono">${c?esc(fmtDay(new Date(c.start).toISOString().slice(0,10))):"—"}${d.behind?` · ${d.behind} uuemat`:""}</dd>
+   <dt>Olek</dt><dd>${tchip(d.ok?"ver":d.k==="stale"?"stale":"unv",d.label)}</dd></dl>`}
+function diagRows(Y){const row=(n,y)=>`<li><span class="axn">${esc(n)}</span>${tchip(y.k,y.v)}</li>`;
+  return `<li><span class="axn">Versioon</span><span class="mono">${esc(VERSION)}</span></li>`+row("Andmete salvestus",Y.store)+row("Fotod",Y.ph)+row("Võrk",Y.net)+row("Võrguta puhver",Y.off)}
+const LEGEND=`<details class="axl"><summary>Olekute tähendus</summary><ul>${[["ver","ametliku allika vastu kontrollitud"],["unv","pole sõltumatult kinnitatud"],["stale","võib olla aegunud"],["na","praegu ei ole saadaval"],["err","päring või tehniline viga"],["on","süsteemi osa töötab"]].map(([k,t])=>`<li>${tchip(k)}<span>${t}</span></li>`).join("")}</ul></details>`;
+function auxRail(){const Y=sysState(),ev=S.ev.slice(0,10);
+  return `<section class="ax"><h3><span class="mono">A1</span>Andmeallikad</h3><ul class="axr">${srcRows(Y)}</ul></section>
+  <section class="ax"><h3><span class="mono">A2</span>Õhuruumi andmestiku kontroll</h3>${verRows()}</section>
+  <section class="ax"><h3><span class="mono">A3</span>Süsteemi diagnostika</h3><ul class="axr">${diagRows(Y)}</ul></section>
+  <section class="ax"><h3><span class="mono">A4</span>Viimased sündmused</h3><ol class="tl">${ev.length?ev.map(e=>`<li class="${e.st||""}"><span class="mono">${hhmm(e.t)}</span><b class="mono">${esc(e.k)}</b><span>${esc(e.msg)}</span></li>`).join(""):`<li><span>Sündmusi pole.</span></li>`}</ol></section>
+  <section class="ax">${LEGEND}<p class="axf">Rakendus ei anna lennuluba. Kontrolli EANS Droonikaart, eAIP ja NOTAM-id.</p></section>`}
+function wsSys(){const Y=sysState();
+  return `<section class="panel gl" data-area="sys" aria-label="Andmeallikad ja süsteem">${gpHead("08","Andmeallikad ja süsteem","layers")}
+   <div class="sysg"><div><span class="lbl">Andmeallikad</span><ul class="axr">${srcRows(Y)}</ul></div><div><span class="lbl">Süsteem</span><ul class="axr">${diagRows(Y)}</ul>${LEGEND}</div></div></section>`}
+function sysStrip(){const Y=sysState();return `<div class="sstrip" role="group" aria-label="Andmete olek">${[["GPS","gps","plan"],["Ilm","wx","wx"],["Õhuruum","air","air"],["Salvestus","store","settings"]].map(([n,k,r])=>`<button class="sbi" data-go="${r}"><span class="sbk">${n}</span>${tchip(Y[k].k,Y[k].v)}</button>`).join("")}</div>`}
 function vReady(){
   const G=gates(),v=verdict(G),L=hasLoc();
   return `<div class="pg wide"><div class="ws">
    <div class="stack" data-area="cmd">
+   ${sysStrip()}
    <section class="panel screen gl cmdp" aria-label="Otsus">
     <div class="lbl" style="display:flex;justify-content:space-between"><span>// GO-NO-GO · LEND ${String(S.flight.n).padStart(3,"0")}</span><span class="mono" data-utc>${utc()}</span></div>
     <h1 class="verdict ${v.k==="ok"?"ok long":v.k==="stop"?"stop":v.k==="caution"?"caution long":""}">${esc(v.h[0])} <span class="ol">${esc(v.h[1])}</span></h1>
@@ -592,12 +675,12 @@ function vReady(){
    </div>
    <div class="stack" data-area="side">
     ${startB("")}
-    <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)"><button class="btn" data-go="plan">${ic("plan")}Plaan</button><button class="btn" data-go="wx">${ic("wx")}Ilm</button></div>
+    <div class="qk" role="group" aria-label="Kiirvalikud"><button class="btn" data-go="plan">${ic("plan")}Plaan</button><button class="btn" data-go="wx">${ic("wx")}Ilm</button><button class="btn" data-go="chk">${ic("chk")}Kontroll</button><button class="btn" data-go="log">${ic("after")}Päevik</button></div>
     ${wsPrep(G)}
    </div>
    <div class="mods" data-area="mods">${GATES.map(x=>{const g=G[x.id];return `<button class="mod ${g.st}" data-go="${x.r}" data-g="${x.id}"><span class="id"><b>${ic(x.ic,"sm")}MOD-${x.nr}</b>${chip(g.st)}</span><span class="nm">${x.n}</span>${tel(x.id,G)}<span class="sum">${esc(g.sum)}</span>${prov(g.p)}</button>`}).join("")}</div>
-   ${wsWx(G)}${wsAir(G)}${wsRisk(G)}${wsTimeline()}
-   <section class="panel gl" data-area="sos" aria-label="Hädaolukorrad">${gpHead("06","Hädaolukorrad","sos")}<div class="picks" style="margin-top:0">${EMERG.slice(0,4).map(e=>`<button data-a="em" data-k="${e[0]}">${ic(e[2])}${esc(e[1])}</button>`).join("")}</div>
+   ${wsWx(G)}${wsAir(G)}${wsRisk(G)}${wsAlerts(G)}${wsTimeline()}${wsSys()}
+   <section class="panel gl" data-area="sos" aria-label="Hädaolukorrad">${gpHead("07","Hädaolukorrad","sos")}<div class="picks" style="margin-top:0">${EMERG.slice(0,4).map(e=>`<button data-a="em" data-k="${e[0]}">${ic(e[2])}${esc(e[1])}</button>`).join("")}</div>
     <button class="btn sm full" data-a="sos" style="margin-top:var(--s2)">Kõik ${EMERG.length} olukorda ${ic("chev","sm")}</button></section>
   </div></div>`;
 }
@@ -848,7 +931,7 @@ function render(keep){
   document.documentElement.dataset.theme=S.theme;
   document.querySelector('meta[name="theme-color"]').content={tactical:"#080B10",anthracite:"#141619",graphite:"#0a0c10",dark:"#05070c"}[S.theme]||"#080B10";
   const m=$("#main"),st=m.scrollTop;
-  header();nav();m.innerHTML=VIEWS[U.r]();
+  header();nav();m.innerHTML=VIEWS[U.r]();const ax=$("#aux");if(ax)ax.innerHTML=auxRail();
   if(keep)m.scrollTop=st;
   layer();
   const gs=GATES.map(x=>gates()[x.id].st).join(",");
@@ -953,7 +1036,7 @@ function layer(){
   const opened=(s||U.alarm)&&_lastSheet!==(s||"alarm");
   if(opened&&!_lastSheet)_lastFocus=document.activeElement;
   $("#layer").innerHTML=h;if(s&&s.k==="mark")hydratePh();
-  document.querySelectorAll("#main,#nav,#hd").forEach(el=>{if(s||U.alarm)el.setAttribute("inert","");else el.removeAttribute("inert")});
+  document.querySelectorAll("#main,#nav,#hd,#aux").forEach(el=>{if(s||U.alarm)el.setAttribute("inert","");else el.removeAttribute("inert")});
   if(opened){const f=$("#layer .sheet button, #layer .sheet textarea, #layer .alarm button");f&&f.focus()}
   if(!s&&!U.alarm&&_lastSheet&&_lastFocus&&document.contains(_lastFocus))_lastFocus.focus();
   _lastSheet=s||(U.alarm?"alarm":null);
@@ -1082,6 +1165,7 @@ document.addEventListener("click",e=>{
    case "logprint":logPrint();break;
    case "incnew":{const l=S.log.find(x=>x.id===a.dataset.id);const x={id:"I"+now().toString(36),t:now(),log:l?l.id:"",n:l?l.n:null,phase:"",what:"",cause:"",act:"",cons:"",told:"",ph:[]};S.incs=S.incs||[];S.incs.unshift(x);if(l)l.inc=x.id;ev("sys","intsidendi raport alustatud"+(l?" · lend nr "+l.n:""),"warn");U.inc=x.id;go("inc");break}
    case "incopen":U.inc=a.dataset.id;go("inc");break;
+   case "navinc":U.lf="inc";U.lq="";go("log");break;
    case "logopen":U.lopen=a.dataset.id;go("log");break;
    case "inccopy":{const x=S.incs.find(i=>i.id===U.inc);if(x)copy(incText(x),"Raport kopeeritud");break}
    case "incshare":{const x=S.incs.find(i=>i.id===U.inc);if(!x)break;(async()=>{const text=incText(x);let files=[];for(const [i,id] of (x.ph||[]).entries()){try{const b=await PH.get(id);if(b)files.push(new File([b],"intsident-"+(i+1)+".jpg",{type:"image/jpeg"}))}catch(e){}}
@@ -1146,7 +1230,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.matches("select[dat
 
 /* ---------- taimer ja kell ---------- */
 setInterval(()=>{
-  document.querySelectorAll("[data-utc]").forEach(n=>n.textContent=utc());
+  document.querySelectorAll("[data-utc]").forEach(n=>n.textContent=utc());document.querySelectorAll("[data-lt]").forEach(n=>n.textContent=ltime());
   if(!S.flight.run)return;const el=curEl(),b=batLimit(),left=b.sec-el;
   const tv=$("#tval");if(tv){tv.textContent=fmtT(el);const c=$("#tcell");c.classList.toggle("w",left<=120&&left>0);c.classList.toggle("x",left<=0)}
   if(left<=120&&!S.flight.w1){S.flight.w1=true;try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}toast("2 minutit plaanitud aku ajani. Kontrolli puldist akut.");save()}
