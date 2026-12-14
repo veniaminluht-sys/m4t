@@ -1,20 +1,28 @@
-# MATRiCE 4T v10 — testitulemused
+# MATRiCE 4T v11 (Taktikaline klaas) — testitulemused
 
 Käivitatud 14.12.2026 headless Chrome'is (Playwright). Rakendust serveeriti alamteel `/m4t/` (GitHub Pagesi simulatsioon). Open-Meteo oli asendatud testvastusega (mock) ja muud välisvõrgu päringud olid blokeeritud. Testkood on kaustas `tests/` (`python3 tests/acceptance.py <rakenduse kaust>`).
 
 **Kokku: 47 PASS · 0 FAIL · 1 BLOCKED** (48 testi, `ACCEPTANCE_TESTS_ET.md` jaotised A–F).
 
-Märkus: A1 ja F1 kontrollivad lokaalset alamteed `/m4t/`. Päris GitHub Pagesi URL-il ei ole testitud, sest avaldamist ei tehtud.
+## v11 lisakontrollid
+
+- **Väravad ja otsused:** kõik 24 stsenaariumi annavad täpselt sama tulemuse kui v10 (`tests/probe.py`, võrdlus `v10_probe.json`). Roheline otsus on ainult stsenaariumis `all_done_dataset_verified`.
+- **Paigutus:** vaated ready, plan, wx, air, chk, flight, log ja settings on pildistatud laiustel 1440, 820 ja 390 px. Horisontaalset ülevoolu pole, fondid laaditi (`document.fonts.check`) ja lehe vigu ei tekkinud.
+- **Võrguta töö:** service worker puhverdab ka 4 fondifaili (D6). Kolmanda osapoole kirjeid puhvris pole.
+- **Kontrast (E3):** taktikalise teema tekstipaarid on ≥4,5:1. Punane täitevärv pinnal (ainult täide ja suur tekst) on eraldi nõudega ≥3:1. Punane tekst kasutab heledamat tooni `--stop-ink`.
+- **CSP (C5):** ainus erinevus baasversioonist on `font-src 'self'`.
+
+Märkus: A1 ja F1 kontrollivad lokaalset alamteed `/m4t/`. F6 on BLOCKED, sest selles keskkonnas pole `gh` CLI-d. PR tehakse käsitsi brauseri kaudu, kui avaldamine kinnitatakse.
 
 | ID | Test | Tulemus | Tõend |
 |---|---|---|---|
 | A1 | Avaneb alamteel ilma JS-vigadeta | **PASS** | Avaneb http://127.0.0.1/m4t/index.html (GitHub Pagesi alamtee simulatsioon), 10 vaadet läbitud, 0 konsooli-/lehe viga. Päris GitHub Pagesi URL-il testimata (vt F). |
-| A2 | Kõik vaated avanevad | **PASS** | vaated ja tekstimaht: {'ready': 1258, 'plan': 603, 'wx': 1463, 'air': 2331, 'risk': 470, 'chk': 1761, 'flight': 337, 'log': 280, 'help': 1865, 'settings': 2329, 'inc': True} |
+| A2 | Kõik vaated avanevad | **PASS** | vaated ja tekstimaht: {'ready': 2068, 'plan': 603, 'wx': 1463, 'air': 2331, 'risk': 470, 'chk': 1761, 'flight': 337, 'log': 280, 'help': 1865, 'settings': 2347, 'inc': True} |
 | A3 | Navigatsioon hiir/puude/klaviatuur | **PASS** | hiir→plan, klaviatuur Enter→log, Ctrl+K palett=True, puude (mobiil) tap→help |
 | A4 | GPS keelatud: kasutatav + põhjus | **PASS** | geolokatsioon keelatud: teade nähtav=True, rakendus kasutatav=True |
 | A5 | Käsitsi koordinaadid ja vigase sisendi tagasilükkamine | **PASS** | 'abc'→['', 'Sisesta kümnendkraadid, nt 58,3859. Kraadid-minutid kleebi allolevale väljale.']; '95'→['', 'Laius peab olema −90…90']; käsitsi→['58,3859', '24.4971', True]; DMS kleebe→['58.38583', '24.49722']; kõrgus 900→[60, 'Kõrgus 0…500 m'] |
 | A6 | Kontrollnimekiri säilib värskendusel | **PASS** | pärast värskendust S.chk.prop/sd = ['ok', 'bad'] |
-| A7 | Lennuaeg ja päevikukirje | **PASS** | taimer käis=True; kirje={'n': 1, 'dur': 2, 'bats': 2, 'note': 'Märkus 1', 'gates': {'wx': 'ok', 'air': 'warn', 'risk': 'ok', 'chk': 'ok'}, 'r': 'log'}; pärast värskendust kirjeid=1 |
+| A7 | Lennuaeg ja päevikukirje | **PASS** | taimer käis=True; kirje={'n': 1, 'dur': 3, 'bats': 2, 'note': 'Märkus 1', 'gates': {'wx': 'ok', 'air': 'warn', 'risk': 'ok', 'chk': 'ok'}, 'r': 'log'}; pärast värskendust kirjeid=1 |
 | A8 | CSV ja print/PDF väljad | **PASS** | CSV veerge 24, nõutud olemas=True; rida sisaldab märkust ja pilooti; prinditabel sisaldab ala=True, print() kutsuti=True |
 | A9 | Intsident seotud lennuga | **PASS** | raport seotud lennuga=True, väli salvestus='Testjuhtum', tekstis lennu nr=True |
 | A10 | JSON eksport/import, vigane ei riku | **PASS** | eksport sisaldab _meta=True; 3 vigast importi ei muutnud andmeid=True; kehtiv import küsis kinnitust=True; taastatud märkus='Eksporditav' |
@@ -33,60 +41,26 @@ Märkus: A1 ja F1 kontrollivad lokaalset alamteed `/m4t/`. Päris GitHub Pagesi 
 | C2 | Võrgu-/API-/JSON-vead ohutud | **PASS** | {"500": {"err": "viga 500", "gate": "missing", "pageerr": 0, "shown": true}, "badjson": {"err": "vastus oli vigane", "gate": "missing", "pageerr": 0, "shown": true}, "html": {"err": "vastus oli vigane", "gate": "missing", "pageerr": 0, "shown": true}, "abort": {"err": "ei vastanud", "gate": "missing", "pageerr": 0, "shown": true}} |
 | C3 | Vana ilm märgitud aegunuks | **PASS** | 6 h vana ilm → stale \| Andmed 6 h vanad |
 | C4 | Koordinaadid ainult ilmapäringusse | **PASS** | Open-Meteo päringud: 2, koordinaadid päringus [('58.39', '24.50'), ('58.61', '25.22')] (käsitsi sisestatud 58.61234, 25.21987; teine on GPS-mocki 58.3859, 24.4971 automaatpäring) — kõik ümardatud 2 komakohani; muud välispäringud: pole |
-| C5 | CSP ei laienenud | **PASS** | CSP muutmata (True); connect-src: https://api.open-meteo.com; unsafe-eval puudub=True |
+| C5 | CSP ei laienenud | **PASS** | CSP võrreldes baasversiooniga: ainus lisandus on font-src 'self' (oma päritolu fondid, väliseid hoste pole) = True; connect-src: https://api.open-meteo.com; unsafe-eval puudub=True |
 | D1 | XSS | **PASS** | 4 süstimiskatset 12 väljas + import, kõik vaated/dialoogid/print renderdatud: käivitus=None, tekkinud aktiivseid elemente=0 |
-| D2 | Impordi suurus ja valideerimine | **PASS** | 2,1 MB import tagasi lükatud, andmed muutmata=True; vigased väärtused normaliseeriti: {"lat": "", "lon": "", "alt": 500, "radius": 0, "opWind": 12, "logs": 1, "dur": 86400, "llat": "", "bats": 20, "gates": {}, "contacts": [["Hädaabi", "112"]], "theme": "anthracite", "chk": {}} |
-| D3 | CSV valemite neutraliseerimine | **PASS** | rida: '1;14.12.2026;15:06;15:06;00:01;\'-2+3;\'\tTAB;Matrice 4T;"\'\rCR";1;"\'=HYPERLINK(""http://x"",""y"")";58.60000;25.20000;\'+SUM(1);60;1000;3;5;-3.5;Andmestikus lähedal alasid pole;;0;;\'@cmd' |
+| D2 | Impordi suurus ja valideerimine | **PASS** | 2,1 MB import tagasi lükatud, andmed muutmata=True; vigased väärtused normaliseeriti: {"lat": "", "lon": "", "alt": 500, "radius": 0, "opWind": 12, "logs": 1, "dur": 86400, "llat": "", "bats": 20, "gates": {}, "contacts": [["Hädaabi", "112"]], "theme": "tactical", "chk": {}} |
+| D3 | CSV valemite neutraliseerimine | **PASS** | rida: '1;14.12.2026;16:08;16:08;00:02;\'-2+3;\'\tTAB;Matrice 4T;"\'\rCR";1;"\'=HYPERLINK(""http://x"",""y"")";58.60000;25.20000;\'+SUM(1);60;1000;3;5;-3.5;Andmestikus lähedal alasid pole;;0;;\'@cmd' |
 | D4 | Salvestustõrgete teated | **PASS** | localStorage täis → „Salvestamine ebaõnnestus: andmed kehtivad ainult selle seans”; rikutud salvestus → „Salvestatud andmeid ei saanud lugeda. Algne sisu on alles varukoopiana…”, varukoopia alles=True, nupp seadetes=True; IndexedDB puudub → „Fotode salvestus (IndexedDB) pole selles brauseris kättesaadav, nt pri” |
-| D5 | SW ei puhverda kolmandaid osapooli | **PASS** | SW registreeritud=True scope=http://127.0.0.1:8931/m4t/; puhvris 10 kirjet, kolmanda osapoole kirjeid=0 |
-| D6 | Cache'i uuendus ei kustuta andmeid | **PASS** | puhvrid pärast aktiveerimist: ['teine-rakendus-v1', 'm4t-2026.12.14-v10']; kasutaja andmed alles (plan.name='Säilib') |
+| D5 | SW ei puhverda kolmandaid osapooli | **PASS** | SW registreeritud=True scope=http://127.0.0.1:8931/m4t/; puhvris 14 kirjet (sh 4 fondifaili võrguta kasutuseks), kolmanda osapoole kirjeid=0 |
+| D6 | Cache'i uuendus ei kustuta andmeid | **PASS** | puhvrid pärast aktiveerimist: ['teine-rakendus-v1', 'm4t-2026.12.14-v11']; kasutaja andmed alles (plan.name='Säilib') |
 | D7 | Saladusi ega päris andmeid pole | **PASS** | saladuste mustrid: pole; repos lennupäeviku andmeid: 0. Repos olevad telefoninumbrid on avalikud asutuste numbrid (lähtekoodist). |
 | D8 | SECURITY.md: mitte akrediteeritud | **PASS** | SECURITY.md: „ei ole sertifitseeritud ega akrediteeritud”, salastatud teabe keeld olemas, NATO-viide eemaldatud |
 | E1 | 360 px ilma horisontaalse kerimiseta | **PASS** | 360 px: horisontaalne ülevool puudub kõigis 10 vaates |
 | E2 | Puutealad ≥ 44 px | **PASS** | alla 44×44 px puutealasid: 0 |
-| E3 | Kontrast | **PASS** | teema anthracite, WCAG kontrastsus (tekst ≥4,5): {'ink/bg': 15.59, 'ink/surface': 14.23, 'ink-muted/surface': 7.32, 'ink-muted/bg': 8.02, 'screen-ink/screen': 16.14, 'screen-muted/screen': 7.28, 'warn/screen': 9.01, 'warn/surface': 7.95, 'ok/screen': 8.44, 'ok/surface': 7.45, 'stop/surface': 5.4, 'stop-ink/surface': 8.16, 'accent/surface': 7.64, 'unknown/surface': 6.97, 'on-ok/ok': 8.3, 'on-accent-fill/accent-fill': 6.66, 'on-stop/stop': 6.48} |
+| E3 | Kontrast | **PASS** | teema tactical, WCAG kontrastsus (tekst ≥4,5): {'ink/bg': 16.68, 'ink/surface': 13.93, 'ink-muted/surface': 6.78, 'ink-muted/bg': 8.12, 'screen-ink/screen': 15.92, 'screen-muted/screen': 7.29, 'warn/screen': 8.63, 'warn/surface': 7.55, 'ok/screen': 10.59, 'ok/surface': 9.26, 'stop-ink/surface': 7.51, 'accent/surface': 6.94, 'unknown/surface': 6.78, 'on-ok/ok': 10.39, 'on-accent-fill/accent-fill': 7.92, 'on-stop/stop': 5.36, 'stop/surface (ainult täitevärv ja suur tekst, nõue ≥3)': 4.49} |
 | E4 | Nähtav fookus | **PASS** | klaviatuurifookus DIV:Asukoht ja plaan: outline solid 2px |
 | E5 | Dialoogi fookus | **PASS** | SOS-dialoog: fookus sees=True, taust inert=True, Tab ×40 jääb dialoogi=True, Esc → fookus tagasi SOS-nupule=True |
 | E6 | prefers-reduced-motion | **PASS** | reduced-motion tuvastatud=True, taustaanimatsioon peatatud=True, CSS-reegel olemas=True; taustaanimatsioon on uutel kasutajatel vaikimisi väljas |
-| E7 | Olek mitte ainult värviga | **PASS** | 6 olekusilti, igaühel tekst + kujund: ['ANDMESTIK KONTROLLIMATA', 'HOIATUS', 'KONTROLLIMATA', 'OK'] |
-| F1 | Ressursid alamteel | **PASS** | lokaalsel alamteel /m4t/ laaditi 6 ressurssi, vigaseid/alamteest väljas: pole. Päris GitHub Pagesi URL: BLOCKED (deploy'd pole tehtud). |
+| E7 | Olek mitte ainult värviga | **PASS** | 16 olekusilti, igaühel tekst + kujund: ['ANDMESTIK KONTROLLIMATA', 'HOIATUS', 'KONTROLLIMATA', 'OK'] |
+| F1 | Ressursid alamteel | **PASS** | lokaalsel alamteel /m4t/ laaditi 8 ressurssi, vigaseid/alamteest väljas: pole. Päris GitHub Pagesi URL: BLOCKED (deploy'd pole tehtud). |
 | F2 | Manifest, ikoonid, start_url | **PASS** | {"start": "/m4t/index.html", "scope": "/m4t/", "icons": [["icon-192.png", 200], ["icon-512.png", 200], ["icon.svg", 200]], "startStatus": 200, "linked": "http://127.0.0.1:8941/m4t/manifest.webmanifest"} |
 | F3 | Offline teade | **PASS** | võrguta värskendus: leht laadis puhvrist=True, päises VÕRGUTA=True, andmed alles='Testala', ilmavaates võrguta teade=True |
-| F4 | CHANGELOG ja versioon | **PASS** | CHANGELOG.md v10 kirje=True; versioon meta.js ja sw.js=True |
-| F5 | Diffis pole ootamatuid kustutusi/binaare | **PASS** | diff main..HEAD: kustutatud faile 0, muudetud binaarfaile 0;  create mode 100644 meta.js |
-| F6 | Eraldi haru ja PR | **BLOCKED** | lokaalne feature-haru „feature/m4t-p0-safety” on olemas, aga GitHubi PR-i ei saa luua: gh CLI pole selles keskkonnas autenditud ja repo URL on teadmata. |
+| F4 | CHANGELOG ja versioon | **PASS** | versioon 2026.12.14-v11: CHANGELOG.md kirje=True; sama versioon sw.js puhvri nimes=True |
+| F5 | Diffis pole ootamatuid kustutusi/binaare | **PASS** | diff main..HEAD: kustutatud faile 0, muudetud binaarfaile 0;  create mode 100644 tests/scenarios.js |
+| F6 | Eraldi haru ja PR | **BLOCKED** | lokaalne feature-haru „feature/m4t-tactical-glass” on olemas, aga GitHubi PR-i ei saa luua: gh CLI pole selles keskkonnas autenditud ja repo URL on teadmata. |
 | F7 | Tagasipööramise juhis | **PASS** | CHANGELOG.md sisaldab tagasipööramise juhist |
-
-## Otsustusvärava maatriks: baasversioon v9 vs v10
-
-Sama stsenaariumikomplekt (`tests/scenarios.js`) jooksutati mõlema versiooni vastu. `ok` = roheline otsus, `caution` = kollane „kontrollnimekiri läbitud · andmestik kontrollimata”, `open` = pooleli, `stop` = ei sobi.
-
-| Stsenaarium | v9 otsus | v10 otsus | v10 ilmavärav | v10 õhuruumivärav |
-|---|---|---|---|---|
-| fresh | open  | open | missing | Asukoht puudub | missing | Asukoht puudub |
-| all_done | ok (Valmis stardiks) ⚠ | caution | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| auto_wx_no_confirm | ok (Valmis stardiks) ⚠ | open | partial | Automaatne hinnang: piirides · kinnita | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| wx_stale_6h | open  | open | stale | Andmed 6 h vanad | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| wx_other_location | ok (Valmis stardiks) ⚠ | open | stale | Ilm on teise asukoha kohta · lae uuesti | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| wx_missing | open  | open | missing | Ilmaandmeid pole | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| wx_partial | open  | open | partial | 1 põhivälja puudu | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| wx_stop_wind | stop  | stop | stop | Tuul üle tootja piiri | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| wx_warn_unconfirmed | open  | open | warn | Hoiatused, kinnita | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| air_unchecked | open  | open | ok | Kinnitatud | unchecked | andmestikus alasid pole · kontrollimata |
-| air_partial | open  | open | ok | Kinnitatud | partial | andmestikus alasid pole · 2 / 5 vastatud |
-| air_answered_unconfirmed | open  | open | ok | Kinnitatud | warn | andmestikus alasid pole · kinnita |
-| air_red_answer | stop  | stop | ok | Kinnitatud | stop | Punane vastus: sel kujul ei lennata |
-| no_location | open  | open | missing | Asukoht puudub | missing | Asukoht puudub |
-| risk_partial | open  | open | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| risk_unconfirmed | open  | open | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| chk_bad | stop  | stop | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| chk_partial | open  | open | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| chk_auto_wx_only_unconfirmed_wx | ok (Valmis stardiks) ⚠ | open | partial | Automaatne hinnang: piirides · kinnita | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| forecast_time_not_covered | ok (Valmis stardiks) ⚠ | open | missing | Prognoos ei kata plaanitud aega | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| all_done_dataset_verified | —  | ok | ok | Kinnitatud | ok | andmestikus alasid pole · kinnitatud |
-| verified_wx_stale | —  | open | stale | Andmed 6 h vanad | ok | andmestikus alasid pole · kinnitatud |
-| verified_in_previous_cycle | —  | caution | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-| verified_without_verifier | —  | caution | ok | Kinnitatud | warn | andmestikus alasid pole · kinnitatud · andmestik kontrollimata |
-
-⚠ = v9 andis rohelise „Valmis stardiks”, kuigi kriitiline info oli kontrollimata, aegunud või kinnitamata.
-Stsenaariumid `all_done_dataset_verified` ja `verified_*` muudavad testi ajal ajutiselt `meta.js` staatust, et kontrollida rohelise oleku tingimusi. Päris andmestik on endiselt kontrollimata.

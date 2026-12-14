@@ -2,6 +2,28 @@
 
 Kõik olulised muudatused dokumenteeritakse siin.
 
+## [2026.12.14-v11] — haru `feature/m4t-tactical-glass`
+
+### Added
+- Uus vaikimisi teema **„Taktikaline klaas”**: tume tehniline põhi (#080B10), poolläbipaistvad klaaspaneelid (`backdrop-filter` blur, `@supports` varulahendusega), valgustatud servad, kärje- ja koordinaadimotiiv ning mõõtejoonlauaga paneelipäised. Kali Linuxi brändingut, logosid ega graafikat ei kasutata.
+- Valmiduse vaade on nüüd **juhtimistöölaud**: otsus ja start, lennu ettevalmistuse ülevaade, ilmaluure, õhuruum, riskiülevaade ja tegevuste ajajoon. Laiusel ≥1280 px on paigutus 12-veeruline ja asümmeetriline, tahvlil 2-veeruline ja telefonis ühe veeruga.
+- Iga paneel näitab ainult salvestatud andmeid. Kui andmeid pole, on paneelil kiri „andmed puuduvad”. Simuleeritud telemeetriat ega näidisandmeid pole.
+- Ajajoonel on viimased sündmused ja kolm viimast lendu (kuupäev · kell · kestus minutites). Lennurea vajutus avab selle lennu päevikus.
+- Fondid on Inter (liides) ja JetBrains Mono (tehnilised väärtused). Mõlemad asuvad samas repos kaustas `fonts/` (SIL OFL 1.1, litsentsid kaasas) ja on service workeri puhvris, nii et need töötavad ka võrguta.
+- Ilmapäringu nupul on laadimise ajal tagasihoidlik spinner (`aria-busy`).
+
+### Changed
+- CSP lisandus on ainult `font-src 'self'`. Väliseid hoste ei lisatud ja `connect-src` on endiselt ainult `api.open-meteo.com`.
+- Service workeri puhver on nüüd `m4t-2026.12.14-v11`. Vana `m4t-` puhver kustutatakse, teiste rakenduste puhvreid ei puututa.
+- Varasemad kasutajad viiakse üks kord uuele teemale (`themeV: 11`). Kes oli valinud Grafiidi, jääb Grafiidi juurde. Antratsiit, Neoon ja Grafiit on seadetes alles.
+- Animatsioonid on lühikesed ja `prefers-reduced-motion` korral välja lülitatud.
+
+### Ei muutunud
+- Väravate loogika, otsused, `zones.js`, hädaabinumbrid, salvestusvõti ja andmeskeem jäid samaks. Kõik vaated (plaan, ilm, õhuruum, risk, kontroll, lend, päevik, intsident, abi, seaded) on alles.
+
+### Rollback
+- Seadetes saab valida teema „Antratsiit” (v10 välimus). Täielik tagasipööramine: `git revert` selle haru ühendamise commitile. Andmeid see ei mõjuta.
+
 ## [2026.12.14-v10] — haru `feature/m4t-p0-safety`
 
 ### Added

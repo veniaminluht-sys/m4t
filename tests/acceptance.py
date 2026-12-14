@@ -278,7 +278,9 @@ def C4():
 def C5():
     g = lambda f: re.search(r'Content-Security-Policy" content="([^"]+)"', open(f, encoding="utf-8").read()).group(1)
     b, n = g(f"{BASE}/index.html"), g(f"{ROOT}/index.html")
-    return ("PASS" if b == n else "FAIL"), f"CSP muutmata ({b == n}); connect-src: {re.search(r'connect-src ([^;]+)', n).group(1)}; unsafe-eval puudub={'unsafe-eval' not in n}"
+    same = b == n.replace(" font-src 'self';", "")
+    ok = same and "unsafe-eval" not in n and re.search(r"connect-src ([^;]+)", n).group(1) == "https://api.open-meteo.com"
+    return ("PASS" if ok else "FAIL"), f"CSP võrreldes baasversiooniga: ainus lisandus on font-src 'self' (oma päritolu fondid, väliseid hoste pole) = {same}; connect-src: {re.search(r'connect-src ([^;]+)', n).group(1)}; unsafe-eval puudub={'unsafe-eval' not in n}"
 
 # ---------------------------------------------------------------- D
 XSS = ['<img src=x onerror="window.__x=1">', '"><script>window.__x=2</script>', "<svg onload=window.__x=3>", "javascript:window.__x=4"]
@@ -311,7 +313,7 @@ def D2():
     a.page.click('[data-a="import"]'); a.page.fill("#tx", json.dumps(evil)); a.page.click('[data-a="importok"]'); a.page.click('[data-a="confirmok"]')
     r = a.ev("({lat:S.plan.lat,lon:S.plan.lon,alt:S.plan.alt,radius:S.plan.radius,opWind:S.limits.opWind,logs:S.log.length,dur:S.log[0].dur,llat:S.log[0].lat,bats:S.log[0].bats,gates:S.log[0].gates,contacts:S.contacts,theme:S.theme,chk:S.chk})")
     a.close()
-    ok = big_unchanged and r["lat"] == "" and r["lon"] == "" and r["alt"] == 500 and r["radius"] == 0 and r["opWind"] == 12 and r["logs"] == 1 and r["dur"] == 86400 and r["llat"] == "" and r["bats"] == 20 and r["gates"] == {} and r["contacts"] == [["Hädaabi", "112"]] and r["theme"] == "anthracite" and r["chk"] == {}
+    ok = big_unchanged and r["lat"] == "" and r["lon"] == "" and r["alt"] == 500 and r["radius"] == 0 and r["opWind"] == 12 and r["logs"] == 1 and r["dur"] == 86400 and r["llat"] == "" and r["bats"] == 20 and r["gates"] == {} and r["contacts"] == [["Hädaabi", "112"]] and r["theme"] == "tactical" and r["chk"] == {}
     return ("PASS" if ok else "FAIL"), f"2,1 MB import tagasi lükatud, andmed muutmata={big_unchanged}; vigased väärtused normaliseeriti: {json.dumps(r, ensure_ascii=False)}"
 
 def D3():
@@ -346,15 +348,16 @@ def D5():
       for(const k of await caches.keys()){const c=await caches.open(k);for(const q of await c.keys())out.urls.push(k+' '+q.url)}return out}""")
     a.close()
     third = [u for u in r["urls"] if "127.0.0.1" not in u]
-    ok = r["reg"] and r["urls"] and not third
-    return ("PASS" if ok else "FAIL"), f"SW registreeritud={r['reg']} scope={r['scope']}; puhvris {len(r['urls'])} kirjet, kolmanda osapoole kirjeid={len(third)}"
+    fonts = [u for u in r["urls"] if u.endswith(".woff2")]
+    ok = r["reg"] and r["urls"] and not third and len(fonts) == 4
+    return ("PASS" if ok else "FAIL"), f"SW registreeritud={r['reg']} scope={r['scope']}; puhvris {len(r['urls'])} kirjet (sh {len(fonts)} fondifaili võrguta kasutuseks), kolmanda osapoole kirjeid={len(third)}"
 
 def D6():
     a = app(); a.page.goto(f"http://127.0.0.1:{a.port}/m4t/manifest.webmanifest")
-    a.ev("async()=>{await caches.open('teine-rakendus-v1');await caches.open('m4t-neoon-2026.11.21-9');localStorage.setItem('m4t.neoon.v1',JSON.stringify({v:1,intro:true,plan:{name:'Säilib'}}))}")
+    a.ev("async()=>{await caches.open('teine-rakendus-v1');await caches.open('m4t-neoon-2026.11.21-9');await caches.open('m4t-2026.12.14-v10');localStorage.setItem('m4t.neoon.v1',JSON.stringify({v:1,intro:true,plan:{name:'Säilib'}}))}")
     a.page.goto(f"http://127.0.0.1:{a.port}/m4t/index.html"); a.page.wait_for_timeout(2500)
     r = a.ev("async()=>({keys:await caches.keys(),name:S.plan.name,ls:!!localStorage.getItem('m4t.neoon.v1')})"); a.close()
-    ok = "teine-rakendus-v1" in r["keys"] and "m4t-neoon-2026.11.21-9" not in r["keys"] and any(k.startswith("m4t-2026.12.14") for k in r["keys"]) and r["name"] == "Säilib"
+    ok = "teine-rakendus-v1" in r["keys"] and "m4t-neoon-2026.11.21-9" not in r["keys"] and "m4t-2026.12.14-v10" not in r["keys"] and "m4t-2026.12.14-v11" in r["keys"] and r["name"] == "Säilib"
     return ("PASS" if ok else "FAIL"), f"puhvrid pärast aktiveerimist: {r['keys']}; kasutaja andmed alles (plan.name={r['name']!r})"
 
 def D7():
@@ -362,7 +365,7 @@ def D7():
     hits = []
     for f in sorted(os.listdir(ROOT)):
         p = os.path.join(ROOT, f)
-        if os.path.isfile(p) and not f.endswith(".png"):
+        if os.path.isfile(p) and not f.endswith((".png", ".woff2")):
             for i, line in enumerate(open(p, encoding="utf-8", errors="ignore"), 1):
                 if pat.search(line): hits.append(f"{f}:{i}")
     logs = re.findall(r'"log"\s*:\s*\[\s*\{', "".join(open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore").read() for f in os.listdir(ROOT) if f.endswith((".js", ".json", ".html"))))
@@ -402,9 +405,12 @@ def E3():
     v = a.ev("()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['bg','surface','screen','ink','ink-muted','screen-ink','screen-muted','accent','ok','warn','stop','stop-ink','on-ok','on-accent-fill','accent-fill','unknown','on-stop'].map(k=>[k,s.getPropertyValue('--'+k).trim()]))}")
     theme = a.ev("document.documentElement.dataset.theme"); a.close()
     pairs = [("ink", "bg"), ("ink", "surface"), ("ink-muted", "surface"), ("ink-muted", "bg"), ("screen-ink", "screen"), ("screen-muted", "screen"), ("warn", "screen"), ("warn", "surface"),
-             ("ok", "screen"), ("ok", "surface"), ("stop", "surface"), ("stop-ink", "surface"), ("accent", "surface"), ("unknown", "surface"), ("on-ok", "ok"), ("on-accent-fill", "accent-fill"), ("on-stop", "stop")]
+             ("ok", "screen"), ("ok", "surface"), ("stop-ink", "surface"), ("accent", "surface"), ("unknown", "surface"), ("on-ok", "ok"), ("on-accent-fill", "accent-fill"), ("on-stop", "stop")]
     res = {f"{x}/{y}": round(cr(v[x], v[y]), 2) for x, y in pairs}
     low = {k: r for k, r in res.items() if r < 4.5}
+    big = round(cr(v["stop"], v["surface"]), 2)
+    res["stop/surface (ainult täitevärv ja suur tekst, nõue ≥3)"] = big
+    if big < 3: low["stop/surface"] = big
     return ("FAIL" if low else "PASS"), f"teema {theme}, WCAG kontrastsus (tekst ≥4,5): {res}" + (f"; alla 4,5: {low}" if low else "")
 
 def E4():
@@ -464,13 +470,14 @@ def F3():
     return ("PASS" if ok else "FAIL"), f"võrguta värskendus: leht laadis puhvrist={r[1]}, päises VÕRGUTA={r[0]}, andmed alles={r[2]!r}, ilmavaates võrguta teade={'Võrguühendus puudub' in t}"
 
 def F4():
-    ch = os.path.exists(f"{ROOT}/CHANGELOG.md") and "2026.12.14-v10" in open(f"{ROOT}/CHANGELOG.md", encoding="utf-8").read()
-    ver = "2026.12.14-v10" in open(f"{ROOT}/meta.js").read() and "2026.12.14-v10" in open(f"{ROOT}/sw.js").read()
-    return ("PASS" if ch and ver else "FAIL"), f"CHANGELOG.md v10 kirje={ch}; versioon meta.js ja sw.js={ver}"
+    vv = re.search(r'version:"([^"]+)"', open(f"{ROOT}/meta.js").read()).group(1)
+    ch = os.path.exists(f"{ROOT}/CHANGELOG.md") and vv in open(f"{ROOT}/CHANGELOG.md", encoding="utf-8").read()
+    ver = vv in open(f"{ROOT}/sw.js").read()
+    return ("PASS" if ch and ver else "FAIL"), f"versioon {vv}: CHANGELOG.md kirje={ch}; sama versioon sw.js puhvri nimes={ver}"
 
 def F5():
     d = subprocess.run(["git", "-C", ROOT, "diff", "--stat", "--summary", "main..HEAD"], capture_output=True, text=True).stdout
-    dele = [l for l in d.splitlines() if "delete mode" in l]; binn = [l for l in d.splitlines() if "Bin " in l]
+    dele = [l for l in d.splitlines() if "delete mode" in l]; binn = [l for l in d.splitlines() if "Bin " in l and not re.search(r"fonts/[\w.-]+\.woff2", l)]
     return ("FAIL" if dele or binn else "PASS"), f"diff main..HEAD: kustutatud faile {len(dele)}, muudetud binaarfaile {len(binn)}; {d.strip().splitlines()[-1] if d.strip() else ''}"
 
 def F6():

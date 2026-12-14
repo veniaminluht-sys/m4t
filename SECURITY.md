@@ -7,7 +7,7 @@ Rakendus ei anna lennuluba. See ei asenda EANS Droonikaarti, eAIP-i, NOTAM-e, Tr
 ## Kihid
 | Kiht | Meede |
 |---|---|
-| Võrk | CSP `connect-src` lubab ainult `api.open-meteo.com`. Väliseid fonte, analüütikat ega CDN-e pole. `upgrade-insecure-requests`, `referrer: no-referrer`. |
+| Võrk | CSP `connect-src` lubab ainult `api.open-meteo.com`. `font-src 'self'` (v11): fondid on samas repos (`fonts/`, SIL OFL 1.1). Väliseid fonte, analüütikat ega CDN-e pole. `upgrade-insecure-requests`, `referrer: no-referrer`. |
 | Väline API | Open-Meteo saab ainult ümardatud koordinaadid (2 komakohta, umbes 1 km), ilma küpsiste ja viitajata. Vastuse sisutüüp, massiivide kuju, ajatemplid ja väärtuste vahemikud kontrollitakse. |
 | Kood | Skriptid on eraldi failides (`script-src 'self'`). Inline-skripte ja `eval`-i ei ole. Kõik kasutaja tekstid läbivad `esc()` enne HTML-i. |
 | Andmed | Andmed jäävad seadme `localStorage`-isse, fotod seadme IndexedDB-sse. Serverit ega kontot pole. Kui salvestatud andmeid ei saa lugeda, neid üle ei kirjutata: algne sisu jääb varukoopiana alles (`m4t.neoon.v1.backup`). |
@@ -25,7 +25,7 @@ Rakendus ei anna lennuluba. See ei asenda EANS Droonikaarti, eAIP-i, NOTAM-e, Tr
 
 ## Kontrollitud (2026-12-14, v10, automaattestid headless Chrome'is)
 - XSS: 4 süstimiskuju 12 väljas ja impordi kaudu, kõik vaated, dialoogid ja prindivaade: mitte ükski ei käivitunud.
-- CSP on baasversiooniga identne. Testi ajal ei tehtud väliseid päringuid peale Open-Meteo (mock).
+- CSP erineb baasversioonist ainult lisandi `font-src 'self'` poolest (v11). Testi ajal ei tehtud väliseid päringuid peale Open-Meteo (mock).
 - CSV valemite neutraliseerimine, impordi suuruspiir ja tüübikontroll, salvestustõrgete teated.
 - Service worker: kolmanda osapoole vastuseid puhvris ei ole; teiste rakenduste puhvrid jäävad alles.
 
