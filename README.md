@@ -19,6 +19,13 @@ Droonikäitaja töövahend DJI Matrice 4T lendude ettevalmistuseks ja dokumentee
 ## Teemad
 Vaikimisi on teema „Taktikaline klaas” (v11). Seadetes saab valida ka Antratsiidi, Neooni või Grafiidi. Teema muudab ainult välimust: kontrollide loogika ja andmed jäävad samaks.
 
+## Paigutus
+- **Telefon:** päises SOS, asukoht ja kell. Töölaua ülaosas on neli olekut (GPS, ilm, õhuruum, salvestus) ja all on viie etapi riba.
+- **Tahvel ja sülearvuti:** külgmenüüs on kõik moodulid ja töölaud on kahe- või 12-veeruline. Andmeallikad ja süsteemi diagnostika on töölaual eraldi paneelis.
+- **Lai ekraan (≥1600 px):** paremal on infopaneel andmeallikate, andmestiku kontrolli, diagnostika ja sündmustega.
+
+Olekud: **kontrollitud** (ametliku allika vastu), **kontrollimata**, **aegunud**, **puudub**, **viga** ja **töötab** (süsteemi osa). Olek ei sõltu ainult värvist: igal olekul on oma ikoon ja ekraanilugejale loetav nimi.
+
 ## Õhuruumi andmestiku kontrollimine
 Kuni `meta.js` failis on `datasets.airspace.status: "unverified"`, ei anna rakendus kunagi rohelist otsust. Kõige paremal juhul on otsus kollane „Kontrollnimekiri läbitud · andmestik kontrollimata”.
 
