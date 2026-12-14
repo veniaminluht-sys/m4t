@@ -16,15 +16,18 @@ Droonikäitaja töövahend DJI Matrice 4T lendude ettevalmistuseks ja dokumentee
 | `tests/` | Automaatsed vastuvõtutestid (vt `tests/README.md`) |
 | `TEST_RESULTS.md`, `CHANGELOG.md`, `SECURITY.md` | Testitulemused, muudatused, turvalisus |
 
-## Teemad
-Vaikimisi on teema „Taktikaline klaas” (v11). Seadetes saab valida ka Antratsiidi, Neooni või Grafiidi. Teema muudab ainult välimust: kontrollide loogika ja andmed jäävad samaks.
+## Kujundus ja režiimid
+Kujundus lähtub telefonist välitingimustes: suured puutealad, kõrge kontrast ja vähe elemente.
+- **Päev:** hele merehall, valged kaardid, peaaegu must tekst. Mõeldud eredas valguses lugemiseks.
+- **Öö:** cyberpunk-klaas. Klaaspaneelid on hägustusega tumeda tsüaani- ja magentavalguse kohal, servad helendavad tsüaanis ja olekuvärvid jäävad ilma kumata selgeks. Ilma hägustuse toeta on pinnad läbipaistmatud.
+- **Vahetus:** automaatselt päikesetõusu ja -loojangu järgi plaani asukohas (arvutus telefonis, ilma võrguta). Päise päikese/kuu nupp vahetab režiimi kuni järgmise tõusu või loojanguni. Seadetes on valikud automaatne, päev, öö ja telefoni järgi.
 
 ## Paigutus
-- **Telefon:** päises SOS, asukoht ja kell. Töölaua ülaosas on neli olekut (GPS, ilm, õhuruum, salvestus) ja all on viie etapi riba.
-- **Tahvel ja sülearvuti:** külgmenüüs on kõik moodulid ja töölaud on kahe- või 12-veeruline. Andmeallikad ja süsteemi diagnostika on töölaual eraldi paneelis.
-- **Lai ekraan (≥1600 px):** paremal on infopaneel andmeallikate, andmestiku kontrolli, diagnostika ja sündmustega.
+- **Telefon:** avakuval on otsus, neli kontrolli ja järgmise sammu nupp. All on neli nuppu: Plaan, Valmidus, Lend ja Päevik. Juhend, Seaded ja Intsidendid on päise menüüs. Lennu ajal on alumine riba peidus.
+- **Lauaarvuti:** vasakul on kõik moodulid. Avakuva on kahes veerus (otsus ja kontrollid ning plaan ja ilm). Päises on neli olekuikooni: GPS, ilm, õhuruum ja salvestus.
+- **Andmeallikad ja diagnostika:** Seaded → „Andmed ja süsteem“.
 
-Olekud: **kontrollitud** (ametliku allika vastu), **kontrollimata**, **aegunud**, **puudub**, **viga** ja **töötab** (süsteemi osa). Olek ei sõltu ainult värvist: igal olekul on oma ikoon ja ekraanilugejale loetav nimi.
+Olekud: **kontrollitud** (ametliku allika vastu), **kontrollimata**, **aegunud**, **puudub**, **viga** ja **töötab** (süsteemi osa). Igal olekul on oma ikoon ja ekraanilugejale loetav nimi, nii et see ei sõltu ainult värvist.
 
 ## Õhuruumi andmestiku kontrollimine
 Kuni `meta.js` failis on `datasets.airspace.status: "unverified"`, ei anna rakendus kunagi rohelist otsust. Kõige paremal juhul on otsus kollane „Kontrollnimekiri läbitud · andmestik kontrollimata”.
