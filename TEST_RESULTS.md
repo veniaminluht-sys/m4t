@@ -1,23 +1,30 @@
-# MATRiCE 4T v11 (Taktikaline klaas) — testitulemused
+# MATRiCE 4T v11.1 (Taktikaline klaas, tööjaam) — testitulemused
 
 Käivitatud 14.12.2026 headless Chrome'is (Playwright). Rakendust serveeriti alamteel `/m4t/` (GitHub Pagesi simulatsioon). Open-Meteo oli asendatud testvastusega (mock) ja muud välisvõrgu päringud olid blokeeritud. Testkood on kaustas `tests/` (`python3 tests/acceptance.py <rakenduse kaust>`).
 
-**Kokku: 47 PASS · 0 FAIL · 1 BLOCKED** (48 testi, `ACCEPTANCE_TESTS_ET.md` jaotised A–F).
+**Kokku: 52 PASS · 0 FAIL · 1 BLOCKED** (53 testi: jaotised A–F vastavad failile `ACCEPTANCE_TESTS_ET.md`, jaotis G on uus).
 
-## v11 lisakontrollid
+## Mida v11.1 juures eraldi kontrolliti
 
-- **Väravad ja otsused:** kõik 24 stsenaariumi annavad täpselt sama tulemuse kui v10 (`tests/probe.py`, võrdlus `v10_probe.json`). Roheline otsus on ainult stsenaariumis `all_done_dataset_verified`.
-- **Paigutus:** vaated ready, plan, wx, air, chk, flight, log ja settings on pildistatud laiustel 1440, 820 ja 390 px. Horisontaalset ülevoolu pole, fondid laaditi (`document.fonts.check`) ja lehe vigu ei tekkinud.
-- **Võrguta töö:** service worker puhverdab ka 4 fondifaili (D6). Kolmanda osapoole kirjeid puhvris pole.
-- **Kontrast (E3):** taktikalise teema tekstipaarid on ≥4,5:1. Punane täitevärv pinnal (ainult täide ja suur tekst) on eraldi nõudega ≥3:1. Punane tekst kasutab heledamat tooni `--stop-ink`.
-- **CSP (C5):** ainus erinevus baasversioonist on `font-src 'self'`.
+- **Väravad ja otsused:** kõik 24 stsenaariumi annavad täpselt sama tulemuse kui v11 (`tests/probe.py`, võrdlusfail `tests/v111_probe.json` vs `tests/v11_probe.json`). Roheline otsus tuleb ainult stsenaariumis `all_done_dataset_verified`. Lehe vigu, konsoolivigu ega väliseid päringuid ei olnud.
+- **Moodulid:** vaated Juhtimine, Lennuplaan, Ilm, Õhuruum, Riskid, Kontroll-leht, Lend, Lennupäevik, Intsident, Juhend ja Seaded on pildistatud laiustel 1920 ja 390 px, töölaud ka 1440 px laiusel. Horisontaalset ülevoolu ega lehe vigu ei olnud.
+- **Uued testid G1–G5:** külgmenüü avab kõik 11 moodulit (Intsidendid avab päeviku intsidendifiltriga). Olekuriba näitab tegelikku olekut: puuduv asukoht annab „puudub”, käsitsi sisestatud asukoht „kontrollimata” ja Open-Meteo viga „viga”; kontrollimata andmestik ei ole kunagi „kontrollitud”. Parem infopaneel kuvatakse 1920 px laiusel ja muutub dialoogi ajal inertseks; 1440 px laiusel on sama sisu töölaual. Hoiatused tuletatakse ainult andmetest. Kõik neli teemat töötavad 1920 ja 390 px laiusel ilma ülevoolu ja vigadeta.
+- **Võrguta töö (D6, D5, F3):** uus puhver `m4t-2026.12.14-v11.1` asendab v10 ja v11 puhvrid, teiste rakenduste puhvrid jäävad alles ja kasutaja andmed säilivad.
 
-Märkus: A1 ja F1 kontrollivad lokaalset alamteed `/m4t/`. F6 on BLOCKED, sest selles keskkonnas pole `gh` CLI-d. PR tehakse käsitsi brauseri kaudu, kui avaldamine kinnitatakse.
+## Teadaolevad piirangud
+
+- Testid käivad headless Chrome'is. Safari ja Firefoxi ning päris telefone (iOS, Android) pole selles keskkonnas testitud.
+- `backdrop-filter`'i varulahendus (läbipaistmatu pind) on CSS-is olemas (`@supports`, `prefers-reduced-transparency`), aga brauseris, mis seda omadust ei toeta, pole seda läbi proovitud.
+- Võrguta töö on testitud lokaalses serveris. Claude'i sisseehitatud brauseripaneel ei luba service workerit registreerida, seega GitHub Pagesi päris lehel tuleb võrguta režiimi kontrollida telefonis.
+- Õhuruumi andmestik (`zones.js`, AIP AMDT 09/2026) on endiselt ametlikult kontrollimata ja AIRAC-i järgi 2 tsüklit maas. Rakendus näitab seda igal pool kollasena. Andmestikku ei muudetud.
+- Hädaabinumbreid ja SOS-juhiseid pole selles versioonis uuesti kontrollitud. Olek on „kontrollimata” (lähtekoodi väide 21.11.2026).
+- Kaardid on skeemid (mitte navigatsioonikaardid). Põhikaardi kihte rakenduses pole.
+- Parem infopaneel kuvatakse alates 1600 px laiusest. Kitsamal ekraanil on sama sisu töölaual eraldi paneelis.
 
 | ID | Test | Tulemus | Tõend |
 |---|---|---|---|
 | A1 | Avaneb alamteel ilma JS-vigadeta | **PASS** | Avaneb http://127.0.0.1/m4t/index.html (GitHub Pagesi alamtee simulatsioon), 10 vaadet läbitud, 0 konsooli-/lehe viga. Päris GitHub Pagesi URL-il testimata (vt F). |
-| A2 | Kõik vaated avanevad | **PASS** | vaated ja tekstimaht: {'ready': 2068, 'plan': 603, 'wx': 1463, 'air': 2331, 'risk': 470, 'chk': 1761, 'flight': 337, 'log': 280, 'help': 1865, 'settings': 2347, 'inc': True} |
+| A2 | Kõik vaated avanevad | **PASS** | vaated ja tekstimaht: {'ready': 2836, 'plan': 612, 'wx': 1472, 'air': 2340, 'risk': 479, 'chk': 1770, 'flight': 337, 'log': 289, 'help': 1874, 'settings': 2360, 'inc': True} |
 | A3 | Navigatsioon hiir/puude/klaviatuur | **PASS** | hiir→plan, klaviatuur Enter→log, Ctrl+K palett=True, puude (mobiil) tap→help |
 | A4 | GPS keelatud: kasutatav + põhjus | **PASS** | geolokatsioon keelatud: teade nähtav=True, rakendus kasutatav=True |
 | A5 | Käsitsi koordinaadid ja vigase sisendi tagasilükkamine | **PASS** | 'abc'→['', 'Sisesta kümnendkraadid, nt 58,3859. Kraadid-minutid kleebi allolevale väljale.']; '95'→['', 'Laius peab olema −90…90']; käsitsi→['58,3859', '24.4971', True]; DMS kleebe→['58.38583', '24.49722']; kõrgus 900→[60, 'Kõrgus 0…500 m'] |
@@ -44,23 +51,28 @@ Märkus: A1 ja F1 kontrollivad lokaalset alamteed `/m4t/`. F6 on BLOCKED, sest s
 | C5 | CSP ei laienenud | **PASS** | CSP võrreldes baasversiooniga: ainus lisandus on font-src 'self' (oma päritolu fondid, väliseid hoste pole) = True; connect-src: https://api.open-meteo.com; unsafe-eval puudub=True |
 | D1 | XSS | **PASS** | 4 süstimiskatset 12 väljas + import, kõik vaated/dialoogid/print renderdatud: käivitus=None, tekkinud aktiivseid elemente=0 |
 | D2 | Impordi suurus ja valideerimine | **PASS** | 2,1 MB import tagasi lükatud, andmed muutmata=True; vigased väärtused normaliseeriti: {"lat": "", "lon": "", "alt": 500, "radius": 0, "opWind": 12, "logs": 1, "dur": 86400, "llat": "", "bats": 20, "gates": {}, "contacts": [["Hädaabi", "112"]], "theme": "tactical", "chk": {}} |
-| D3 | CSV valemite neutraliseerimine | **PASS** | rida: '1;14.12.2026;16:08;16:08;00:02;\'-2+3;\'\tTAB;Matrice 4T;"\'\rCR";1;"\'=HYPERLINK(""http://x"",""y"")";58.60000;25.20000;\'+SUM(1);60;1000;3;5;-3.5;Andmestikus lähedal alasid pole;;0;;\'@cmd' |
+| D3 | CSV valemite neutraliseerimine | **PASS** | rida: '1;14.12.2026;16:42;16:42;00:02;\'-2+3;\'\tTAB;Matrice 4T;"\'\rCR";1;"\'=HYPERLINK(""http://x"",""y"")";58.60000;25.20000;\'+SUM(1);60;1000;3;5;-3.5;Andmestikus lähedal alasid pole;;0;;\'@cmd' |
 | D4 | Salvestustõrgete teated | **PASS** | localStorage täis → „Salvestamine ebaõnnestus: andmed kehtivad ainult selle seans”; rikutud salvestus → „Salvestatud andmeid ei saanud lugeda. Algne sisu on alles varukoopiana…”, varukoopia alles=True, nupp seadetes=True; IndexedDB puudub → „Fotode salvestus (IndexedDB) pole selles brauseris kättesaadav, nt pri” |
 | D5 | SW ei puhverda kolmandaid osapooli | **PASS** | SW registreeritud=True scope=http://127.0.0.1:8931/m4t/; puhvris 14 kirjet (sh 4 fondifaili võrguta kasutuseks), kolmanda osapoole kirjeid=0 |
-| D6 | Cache'i uuendus ei kustuta andmeid | **PASS** | puhvrid pärast aktiveerimist: ['teine-rakendus-v1', 'm4t-2026.12.14-v11']; kasutaja andmed alles (plan.name='Säilib') |
+| D6 | Cache'i uuendus ei kustuta andmeid | **PASS** | puhvrid pärast aktiveerimist: ['teine-rakendus-v1', 'm4t-2026.12.14-v11.1']; kasutaja andmed alles (plan.name='Säilib') |
 | D7 | Saladusi ega päris andmeid pole | **PASS** | saladuste mustrid: pole; repos lennupäeviku andmeid: 0. Repos olevad telefoninumbrid on avalikud asutuste numbrid (lähtekoodist). |
 | D8 | SECURITY.md: mitte akrediteeritud | **PASS** | SECURITY.md: „ei ole sertifitseeritud ega akrediteeritud”, salastatud teabe keeld olemas, NATO-viide eemaldatud |
 | E1 | 360 px ilma horisontaalse kerimiseta | **PASS** | 360 px: horisontaalne ülevool puudub kõigis 10 vaates |
 | E2 | Puutealad ≥ 44 px | **PASS** | alla 44×44 px puutealasid: 0 |
-| E3 | Kontrast | **PASS** | teema tactical, WCAG kontrastsus (tekst ≥4,5): {'ink/bg': 16.68, 'ink/surface': 13.93, 'ink-muted/surface': 6.78, 'ink-muted/bg': 8.12, 'screen-ink/screen': 15.92, 'screen-muted/screen': 7.29, 'warn/screen': 8.63, 'warn/surface': 7.55, 'ok/screen': 10.59, 'ok/surface': 9.26, 'stop-ink/surface': 7.51, 'accent/surface': 6.94, 'unknown/surface': 6.78, 'on-ok/ok': 10.39, 'on-accent-fill/accent-fill': 7.92, 'on-stop/stop': 5.36, 'stop/surface (ainult täitevärv ja suur tekst, nõue ≥3)': 4.49} |
+| E3 | Kontrast | **PASS** | teema tactical, WCAG kontrastsus (tekst ≥4,5): {'ink/bg': 16.73, 'ink/surface': 14.57, 'ink-muted/surface': 6.41, 'ink-muted/bg': 7.36, 'screen-ink/screen': 15.97, 'screen-muted/screen': 7.29, 'warn/screen': 8.63, 'warn/surface': 7.87, 'ok/screen': 10.59, 'ok/surface': 9.65, 'stop-ink/surface': 7.83, 'accent/surface': 7.24, 'unknown/surface': 7.07, 'on-ok/ok': 10.39, 'on-accent-fill/accent-fill': 7.92, 'on-stop/stop': 5.36, 'stop/surface (ainult täitevärv ja suur tekst, nõue ≥3)': 4.68} |
 | E4 | Nähtav fookus | **PASS** | klaviatuurifookus DIV:Asukoht ja plaan: outline solid 2px |
 | E5 | Dialoogi fookus | **PASS** | SOS-dialoog: fookus sees=True, taust inert=True, Tab ×40 jääb dialoogi=True, Esc → fookus tagasi SOS-nupule=True |
 | E6 | prefers-reduced-motion | **PASS** | reduced-motion tuvastatud=True, taustaanimatsioon peatatud=True, CSS-reegel olemas=True; taustaanimatsioon on uutel kasutajatel vaikimisi väljas |
-| E7 | Olek mitte ainult värviga | **PASS** | 16 olekusilti, igaühel tekst + kujund: ['ANDMESTIK KONTROLLIMATA', 'HOIATUS', 'KONTROLLIMATA', 'OK'] |
+| E7 | Olek mitte ainult värviga | **PASS** | 21 olekusilti, igaühel tekst + kujund: ['ANDMESTIK KONTROLLIMATA', 'HOIATUS', 'KONTROLLIMATA', 'LÄBITUD', 'OK'] |
 | F1 | Ressursid alamteel | **PASS** | lokaalsel alamteel /m4t/ laaditi 8 ressurssi, vigaseid/alamteest väljas: pole. Päris GitHub Pagesi URL: BLOCKED (deploy'd pole tehtud). |
 | F2 | Manifest, ikoonid, start_url | **PASS** | {"start": "/m4t/index.html", "scope": "/m4t/", "icons": [["icon-192.png", 200], ["icon-512.png", 200], ["icon.svg", 200]], "startStatus": 200, "linked": "http://127.0.0.1:8941/m4t/manifest.webmanifest"} |
 | F3 | Offline teade | **PASS** | võrguta värskendus: leht laadis puhvrist=True, päises VÕRGUTA=True, andmed alles='Testala', ilmavaates võrguta teade=True |
-| F4 | CHANGELOG ja versioon | **PASS** | versioon 2026.12.14-v11: CHANGELOG.md kirje=True; sama versioon sw.js puhvri nimes=True |
-| F5 | Diffis pole ootamatuid kustutusi/binaare | **PASS** | diff main..HEAD: kustutatud faile 0, muudetud binaarfaile 0;  create mode 100644 tests/scenarios.js |
-| F6 | Eraldi haru ja PR | **BLOCKED** | lokaalne feature-haru „feature/m4t-tactical-glass” on olemas, aga GitHubi PR-i ei saa luua: gh CLI pole selles keskkonnas autenditud ja repo URL on teadmata. |
+| F4 | CHANGELOG ja versioon | **PASS** | versioon 2026.12.14-v11.1: CHANGELOG.md kirje=True; sama versioon sw.js puhvri nimes=True |
+| F5 | Diffis pole ootamatuid kustutusi/binaare | **PASS** | diff main..HEAD: kustutatud faile 0, muudetud binaarfaile 0;  create mode 100644 tests/v11_probe.json |
+| F6 | Eraldi haru ja PR | **BLOCKED** | Haru „feature/v11-tactical-glass” on olemas. gh CLI-d selles keskkonnas pole, seepärast tehakse haru üleslaadimine ja pull request brauseri kaudu (vt CHANGELOG / PR). |
 | F7 | Tagasipööramise juhis | **PASS** | CHANGELOG.md sisaldab tagasipööramise juhist |
+| G1 | Külgmenüü: kõik moodulid, õige vaade | **PASS** | lauaarvuti külgmenüü 11 moodulit ['ready', 'plan', 'wx', 'air', 'risk', 'chk', 'flight', 'log', 'navinc', 'help', 'settings']; iga klõps avas õige vaate=True; Intsidendid → päevik filtriga 'inc'; telefonis 5 nuppu ['ready', 'plan', 'flight', 'log', 'help'] |
+| G2 | Olekuriba näitab tegelikku olekut | **PASS** | algolek [['GPS', 'na', 'Puudub: asukoht puudub'], ['Ilm', 'na', 'Puudub: pole laaditud'], ['Õhuruum', 'unv', 'Kontrollimata: AIP AMDT 09/2026'], ['Salvestus', 'on', 'Töötab: kohalik · 0.0 kB']]; käsitsi asukoht → [['GPS', 'unv', 'Kontrollimata: käsitsi']]; Open-Meteo 500 → [['Ilm', 'err', 'Viga: päring ebaõnnestus']]; kontrollimata andmestik pole kunagi 'ver' |
+| G3 | Parem infopaneel ja varupaigutus | **PASS** | 1920 px: infopaneel nähtav=True, puuduvad plokid=pole, dialoogi ajal inert=True; 1440 px: infopaneel peidus=True, sama sisu töölaual=True |
+| G4 | Operatiivsed hoiatused tuletatud andmetest | **PASS** | värske olek, GPS keelatud: 6 hoiatust: ['missing: ANDMED PUUDUVAD Asukoht puudub. Ilma ja õhuruumi ei saa hinnata.', 'warn: HOIATUS Õhuruumi andmestik AIP AMDT 09/2026: ametlikult kontrollimata · 2 uuemat AIRAC-tsüklit', 'partial: POOLELI Ilm: Asukoht puudub', 'partial: POOLELI Õhuruum: Asukoht puudub', 'partial: POOLELI Riskid: Hindamata', 'partial: POOLELI Kontroll: 0 / 29'] |
+| G5 | Kõik teemad ilma ülevoolu ja vigadeta | **PASS** | teema@laius: [ülevoolu pole, lehe vead] {'tactical@1920': [True, 0], 'tactical@390': [True, 0], 'anthracite@1920': [True, 0], 'anthracite@390': [True, 0], 'dark@1920': [True, 0], 'dark@390': [True, 0], 'graphite@1920': [True, 0], 'graphite@390': [True, 0]} |
