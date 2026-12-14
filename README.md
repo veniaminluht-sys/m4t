@@ -12,8 +12,12 @@ Droonikäitaja töövahend DJI Matrice 4T lendude ettevalmistuseks ja dokumentee
 | `zones.js` | Õhuruumi alad (lähtekoodi järgi eAIP AIP AMDT 09/2026), **ametlikult kontrollimata** |
 | `app.js` | Rakenduse loogika ja vaated |
 | `sw.js` | Service worker (võrguta töö) |
+| `fonts/` | Inter ja JetBrains Mono (woff2, SIL OFL 1.1, litsentsid kaasas), serveeritakse samast päritolust |
 | `tests/` | Automaatsed vastuvõtutestid (vt `tests/README.md`) |
 | `TEST_RESULTS.md`, `CHANGELOG.md`, `SECURITY.md` | Testitulemused, muudatused, turvalisus |
+
+## Teemad
+Vaikimisi on teema „Taktikaline klaas” (v11). Seadetes saab valida ka Antratsiidi, Neooni või Grafiidi. Teema muudab ainult välimust: kontrollide loogika ja andmed jäävad samaks.
 
 ## Õhuruumi andmestiku kontrollimine
 Kuni `meta.js` failis on `datasets.airspace.status: "unverified"`, ei anna rakendus kunagi rohelist otsust. Kõige paremal juhul on otsus kollane „Kontrollnimekiri läbitud · andmestik kontrollimata”.
