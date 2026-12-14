@@ -354,10 +354,10 @@ def D5():
 
 def D6():
     a = app(); a.page.goto(f"http://127.0.0.1:{a.port}/m4t/manifest.webmanifest")
-    a.ev("async()=>{await caches.open('teine-rakendus-v1');await caches.open('m4t-neoon-2026.11.21-9');await caches.open('m4t-2026.12.14-v10');localStorage.setItem('m4t.neoon.v1',JSON.stringify({v:1,intro:true,plan:{name:'Säilib'}}))}")
+    a.ev("async()=>{await caches.open('teine-rakendus-v1');await caches.open('m4t-neoon-2026.11.21-9');await caches.open('m4t-2026.12.14-v10');await caches.open('m4t-2026.12.14-v11');localStorage.setItem('m4t.neoon.v1',JSON.stringify({v:1,intro:true,plan:{name:'Säilib'}}))}")
     a.page.goto(f"http://127.0.0.1:{a.port}/m4t/index.html"); a.page.wait_for_timeout(2500)
     r = a.ev("async()=>({keys:await caches.keys(),name:S.plan.name,ls:!!localStorage.getItem('m4t.neoon.v1')})"); a.close()
-    ok = "teine-rakendus-v1" in r["keys"] and "m4t-neoon-2026.11.21-9" not in r["keys"] and "m4t-2026.12.14-v10" not in r["keys"] and "m4t-2026.12.14-v11" in r["keys"] and r["name"] == "Säilib"
+    ok = "teine-rakendus-v1" in r["keys"] and "m4t-neoon-2026.11.21-9" not in r["keys"] and "m4t-2026.12.14-v10" not in r["keys"] and ("m4t-" + re.search(r'version:"([^"]+)"', open(f"{ROOT}/meta.js").read()).group(1)) in r["keys"] and len([k for k in r["keys"] if k.startswith("m4t-")]) == 1 and r["name"] == "Säilib"
     return ("PASS" if ok else "FAIL"), f"puhvrid pärast aktiveerimist: {r['keys']}; kasutaja andmed alles (plan.name={r['name']!r})"
 
 def D7():
@@ -489,6 +489,66 @@ def F7():
     ok = "Tagasipööramine" in t
     return ("PASS" if ok else "FAIL"), "CHANGELOG.md sisaldab tagasipööramise juhist" if ok else "puudub"
 
+# ---------- G: v11.1 tööjaam (olekuriba, külgmenüü, infopaneel, hoiatused, teemad) ----------
+def G1():
+    a = app(width=1440, height=900); a.open()
+    items = a.ev("[...document.querySelectorAll('#nav button')].filter(b=>b.offsetParent).map(b=>b.dataset.go||b.dataset.a)")
+    seen = {}
+    for k in items:
+        sel = f'#nav [data-go="{k}"]' if k != "navinc" else '#nav [data-a="navinc"]'
+        a.page.click(sel); a.page.wait_for_timeout(120)
+        seen[k] = [a.ev("U.r"), a.ev("U.lf||''"), a.ev("document.querySelector('#nav [aria-current=page]')?.className||''")]
+    a.close()
+    m = app(width=390, height=844, mobile=True); m.open()
+    mob = m.ev("[...document.querySelectorAll('#nav button')].filter(b=>b.offsetParent).map(b=>b.dataset.go)"); m.close()
+    want = ["ready", "plan", "wx", "air", "risk", "chk", "flight", "log", "navinc", "help", "settings"]
+    ok = items == want and all(v[0] == (k if k != "navinc" else "log") for k, v in seen.items()) and seen["navinc"][1] == "inc" and "n-inc" in seen["navinc"][2] and sorted(mob) == sorted(["plan", "ready", "flight", "log", "help"])
+    return ("PASS" if ok else "FAIL"), f"lauaarvuti külgmenüü {len(items)} moodulit {items}; iga klõps avas õige vaate={all(v[0]==(k if k!='navinc' else 'log') for k,v in seen.items())}; Intsidendid → päevik filtriga '{seen['navinc'][1]}'; telefonis {len(mob)} nuppu {mob}"
+
+def G2():
+    a = app(width=1440, height=900, geo=False); a.open()
+    q = "[...document.querySelectorAll('#hd .sbi')].map(b=>[b.querySelector('.sbk').textContent,b.querySelector('.ts').className.replace('ts ts-',''),b.querySelector('.ts').textContent])"
+    s0 = a.ev(q)
+    a.ev("S.plan.lat='58.6';S.plan.lon='25.2';S.plan.locSrc='käsitsi';S.plan.locAt=now();S.plan.date=localDate();S.plan.time=hhmm(now());render()")
+    s1 = a.ev(q); a.close()
+    b = app(width=1440, height=900); b.om_mode = "500"; b.open()
+    b.ev("S.plan.lat='58.6';S.plan.lon='25.2';S.plan.locSrc='käsitsi';S.plan.locAt=now();S.plan.date=localDate();S.plan.time=hhmm(now());go('wx')")
+    b.page.click('[data-a="omfetch"]'); b.page.wait_for_timeout(1200); s2 = b.ev(q); b.close()
+    k = lambda s, n: next(x[1] for x in s if x[0] == n)
+    ok = (k(s0, "GPS") == "na" and k(s0, "Ilm") == "na" and k(s0, "Õhuruum") == "unv" and k(s0, "Salvestus") == "on"
+          and k(s1, "GPS") == "unv" and k(s2, "Ilm") == "err" and all(x[1] != "ver" for x in s0 + s1 + s2 if x[0] == "Õhuruum"))
+    return ("PASS" if ok else "FAIL"), f"algolek {s0}; käsitsi asukoht → {[x for x in s1 if x[0]=='GPS']}; Open-Meteo 500 → {[x for x in s2 if x[0]=='Ilm']}; kontrollimata andmestik pole kunagi 'ver'"
+
+def G3():
+    a = app(width=1920, height=1080); a.open()
+    r1 = a.ev("({aux:getComputedStyle(document.querySelector('#aux')).display,txt:document.querySelector('#aux').innerText,sys:!!document.querySelector('#main [data-area=sys]')?.offsetParent,inert:null})")
+    a.page.focus('#hd .sosb'); a.page.keyboard.press("Enter"); a.page.wait_for_timeout(200); inert = a.ev("document.querySelector('#aux').hasAttribute('inert')"); a.close()
+    b = app(width=1440, height=900); b.open()
+    r2 = b.ev("({aux:getComputedStyle(document.querySelector('#aux')).display,sys:!!document.querySelector('#main [data-area=sys]')?.offsetParent})"); b.close()
+    need = ["Andmeallikad", "Õhuruumi andmestiku kontroll", "Süsteemi diagnostika", "Viimased sündmused", "AIP AMDT", "Ametlikult kontrollimata"]
+    miss = [n for n in need if n not in r1["txt"]]
+    ok = r1["aux"] != "none" and not r1["sys"] and not miss and inert and r2["aux"] == "none" and r2["sys"]
+    return ("PASS" if ok else "FAIL"), f"1920 px: infopaneel nähtav={r1['aux']!='none'}, puuduvad plokid={miss or 'pole'}, dialoogi ajal inert={inert}; 1440 px: infopaneel peidus={r2['aux']=='none'}, sama sisu töölaual={r2['sys']}"
+
+def G4():
+    a = app(width=1440, height=900, geo=False); a.open()
+    t = a.ev("[...document.querySelectorAll('[data-area=al] .alb')].map(b=>b.className.replace('alb ','')+': '+b.innerText.replace(/\\s+/g,' ').trim())")
+    a.close()
+    has = lambda s: any(s in x for x in t)
+    ok = has("Asukoht puudub") and has("ametlikult kontrollimata") and not has("Salvestamine ebaõnnestus")
+    return ("PASS" if ok else "FAIL"), f"värske olek, GPS keelatud: {len(t)} hoiatust: {t}"
+
+def G5():
+    out = {}
+    for th in ["tactical", "anthracite", "dark", "graphite"]:
+        for w, m in [(1920, False), (390, True)]:
+            a = app(width=w, height=900, mobile=m); a.open()
+            a.ev(f"S.theme='{th}';render()"); a.page.wait_for_timeout(250)
+            out[f"{th}@{w}"] = [a.ev("document.documentElement.scrollWidth<=innerWidth"), len(a.pageerrors)]
+            a.close()
+    ok = all(v[0] and v[1] == 0 for v in out.values())
+    return ("PASS" if ok else "FAIL"), f"teema@laius: [ülevoolu pole, lehe vead] {out}"
+
 TESTS = [("A1", "Avaneb alamteel ilma JS-vigadeta", A1), ("A2", "Kõik vaated avanevad", A2), ("A3", "Navigatsioon hiir/puude/klaviatuur", A3),
  ("A4", "GPS keelatud: kasutatav + põhjus", A4), ("A5", "Käsitsi koordinaadid ja vigase sisendi tagasilükkamine", A5), ("A6", "Kontrollnimekiri säilib värskendusel", A6),
  ("A7", "Lennuaeg ja päevikukirje", A7), ("A8", "CSV ja print/PDF väljad", A8), ("A9", "Intsident seotud lennuga", A9), ("A10", "JSON eksport/import, vigane ei riku", A10),
@@ -502,7 +562,9 @@ TESTS = [("A1", "Avaneb alamteel ilma JS-vigadeta", A1), ("A2", "Kõik vaated av
  ("E1", "360 px ilma horisontaalse kerimiseta", E1), ("E2", "Puutealad ≥ 44 px", E2), ("E3", "Kontrast", E3), ("E4", "Nähtav fookus", E4), ("E5", "Dialoogi fookus", E5),
  ("E6", "prefers-reduced-motion", E6), ("E7", "Olek mitte ainult värviga", E7),
  ("F1", "Ressursid alamteel", F1), ("F2", "Manifest, ikoonid, start_url", F2), ("F3", "Offline teade", F3), ("F4", "CHANGELOG ja versioon", F4),
- ("F5", "Diffis pole ootamatuid kustutusi/binaare", F5), ("F6", "Eraldi haru ja PR", F6), ("F7", "Tagasipööramise juhis", F7)]
+ ("F5", "Diffis pole ootamatuid kustutusi/binaare", F5), ("F6", "Eraldi haru ja PR", F6), ("F7", "Tagasipööramise juhis", F7),
+ ("G1", "Külgmenüü: kõik moodulid, õige vaade", G1), ("G2", "Olekuriba näitab tegelikku olekut", G2), ("G3", "Parem infopaneel ja varupaigutus", G3),
+ ("G4", "Operatiivsed hoiatused tuletatud andmetest", G4), ("G5", "Kõik teemad ilma ülevoolu ja vigadeta", G5)]
 
 if __name__ == "__main__":
     only = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None
