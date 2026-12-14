@@ -15,7 +15,7 @@
    Kontroll aegub automaatselt järgmise AIRAC-tsükli algusel.
    ===================================================================== */
 const APP_META={
-  version:"2026.12.14-v11",
+  version:"2026.12.14-v11.1",
   baseline:"2026.11.21-v9",
   certified:false,                     /* rakendus ei ole sertifitseeritud ega akrediteeritud */
   datasets:{
