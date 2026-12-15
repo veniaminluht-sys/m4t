@@ -2,6 +2,12 @@
 
 Kõik olulised muudatused dokumenteeritakse siin.
 
+## [2026.12.15-v13.1] — parandus
+
+### Fixed
+- Öörežiim paistis iPhone'i Safaris hall ja udune. Põhjus: Safari hägustus (backdrop-filter) võtab tausta juurelemendilt (`html`), millel polnud värvi, nii et poolläbipaistva klaasi alt paistis valge. Nüüd on `html`-il režiimi taustavärv ja klaaspinnad on läbipaistmatumad (80 %).
+- Service workeri puhver `m4t-2026.12.15-v13.1`, et telefonid saaksid uue versiooni.
+
 ## [2026.12.15-v13] — haru `feature/m4t-v13-field` · „Väli”
 
 Ehitatud v12 (lõplik kujundus) peale. Eesmärk: vähem klõpse ja vähem arvamist välitingimustes. Väravate loogika jäi samaks: `tests/probe.py` annab kõigis 24 stsenaariumis sama otsuse kui v12. Erinevus on ainult kontroll-lehe punktide arvus (29 → 31).

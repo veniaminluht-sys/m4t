@@ -944,9 +944,11 @@ details p{margin:0 0 12px 22px;color:var(--ink-muted);line-height:1.55}
    aktiivsel elemendil magentavihje, otsuse kirjal kerge neoonkuma. Olekuvärvid (OK/hoiatus/stopp) on ilma kumata.
    Päevarežiim ei muutu. Ilma backdrop-filter toeta või väiksema läbipaistvuse eelistusega on pinnad läbipaistmatud.
    ===================================================================== */
+/* iOS Safari: hägustus loeb tausta juurelemendist (html), mitte body-st. Ilma selleta paistis klaasi alt valge ja kõik oli hall. */
+html[data-mode="night"]{background:#070B14}html[data-mode="day"]{background:#E8ECEF}
 [data-theme="v12"][data-mode="night"]{
   --accent:#22D3EE;--accent-fill:#14C8E6;--on-accent-fill:#021118;--accent-soft:rgba(34,211,238,.12);--accent2:#FF4FD8;
-  --cp-glass:rgba(16,26,40,.52);--cp-glass2:rgba(22,34,52,.42);--cp-edge:rgba(34,211,238,.24);--cp-edge2:rgba(255,79,216,.28);
+  --cp-glass:rgba(14,22,36,.80);--cp-glass2:rgba(20,30,46,.70);--cp-edge:rgba(34,211,238,.24);--cp-edge2:rgba(255,79,216,.28);
   --cp-blur:blur(18px) saturate(150%);--cp-glow:0 0 22px rgba(34,211,238,.28);
 }
 [data-theme="v12"][data-mode="night"] body{background:

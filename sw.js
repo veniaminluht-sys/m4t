@@ -3,7 +3,7 @@
    Ainult oma päritolu staatilised failid; kolmandaid osapooli (Open-Meteo) ei puhverdata.
    Uuendamisel kustutatakse ainult selle rakenduse vanad puhvrid (eesliide "m4t-"), mitte sama päritolu teiste
    rakenduste omi. Kasutaja andmed (localStorage, IndexedDB) ei ole puhvris ja jäävad alles. */
-const PREFIX="m4t-",C=PREFIX+"2026.12.15-v13",FILES=["./","index.html","meta.js","zones.js","geo.js","app.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-180.png","fonts/inter-latin-wght-normal.woff2","fonts/inter-latin-ext-wght-normal.woff2","fonts/jetbrains-mono-latin-wght-normal.woff2","fonts/jetbrains-mono-latin-ext-wght-normal.woff2"];
+const PREFIX="m4t-",C=PREFIX+"2026.12.15-v13.1",FILES=["./","index.html","meta.js","zones.js","geo.js","app.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-180.png","fonts/inter-latin-wght-normal.woff2","fonts/inter-latin-ext-wght-normal.woff2","fonts/jetbrains-mono-latin-wght-normal.woff2","fonts/jetbrains-mono-latin-ext-wght-normal.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(PREFIX)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
