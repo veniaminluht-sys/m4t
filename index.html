@@ -453,13 +453,15 @@ details p{margin:0 0 12px 22px;color:var(--ink-muted);line-height:1.55}
    Tööjaama paigutus (kõik teemad): asümmeetriline 12-veeruline ruudustik
    ===================================================================== */
 .pg.wide{max-width:1640px}
-.ws{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);grid-template-areas:"cmd" "side" "mods" "wx" "air" "risk" "tl" "sos"}
+.ws{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);grid-template-areas:"cmd" "side" "ds" "mods" "wx" "air" "risk" "tl" "sos"}
+.ws>[data-area="ds"]{grid-area:ds}
 .ws>[data-area="cmd"]{grid-area:cmd}.ws>[data-area="side"]{grid-area:side}.ws>[data-area="mods"]{grid-area:mods}.ws>[data-area="wx"]{grid-area:wx}
 .ws>[data-area="air"]{grid-area:air}.ws>[data-area="risk"]{grid-area:risk}.ws>[data-area="tl"]{grid-area:tl}.ws>[data-area="sos"]{grid-area:sos}
-@media (min-width:700px){.ws{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"cmd cmd" "side side" "mods mods" "wx air" "risk sos" "tl tl"}}
+@media (min-width:700px){.ws{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"cmd cmd" "side side" "ds ds" "mods mods" "wx air" "risk sos" "tl tl"}}
 @media (min-width:1280px){
   .ws{grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s4);grid-template-areas:
    "cmd cmd cmd cmd cmd cmd cmd side side side side side"
+   "ds ds ds ds ds ds ds side side side side side"
    "mods mods mods mods mods mods mods mods mods mods mods mods"
    "wx wx wx wx air air air air risk risk risk risk"
    "tl tl tl tl tl tl tl sos sos sos sos sos"}
@@ -1003,6 +1005,23 @@ details p{margin:0 0 12px 22px;color:var(--ink-muted);line-height:1.55}
   [data-theme="v12"][data-mode="night"] :is(.sheet,.pal){background:#121B25}}
 @media (prefers-reduced-transparency:reduce){
   [data-theme="v12"][data-mode="night"] :is(.panel,.vd,.gr,.ckg,.op .cell,.stats>div,.lg,.alb,.ckp,.hd,.nav,.sheet,.pal){background:#121B25;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* =====================================================================
+   v13 · VÄLI — asukoha kiirsisestus, kohad, koordinaadid, treening
+   ===================================================================== */
+.qloc .btn.primary{margin:var(--s2) 0}
+.qloc h2{margin-bottom:var(--s2)}
+.plc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.plc .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv.crd{font-size:14px;margin:var(--s3) 0}
+.kv.crd dd{overflow-wrap:anywhere;font-family:var(--font-mono)}
+.op .exs{grid-column:1/-1;min-height:0}
+.op .exs .li{padding:10px 0}
+.op .exs .seg button{min-width:96px}
+.ftab td.v.wrap{white-space:normal;font-size:14px;font-family:var(--font-sans)}
+.li .t small.prov{margin-left:8px;font-weight:400}
+.stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.wxmeta.sun{margin-top:var(--s3)}
 </style>
 </head>
 <body>
@@ -1016,6 +1035,7 @@ details p{margin:0 0 12px 22px;color:var(--ink-muted);line-height:1.55}
 <div id="print" aria-hidden="true"></div>
 <script src="meta.js"></script>
 <script src="zones.js"></script>
+<script src="geo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
