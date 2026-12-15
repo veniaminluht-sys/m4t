@@ -65,7 +65,7 @@ def A3():
     a.page.keyboard.press("Control+k"); a.page.wait_for_timeout(100); pal = a.ev("!!U.pal"); a.page.keyboard.press("Escape")
     a.close()
     m = app(width=360, height=780, mobile=True); m.open()
-    m.page.tap('#nav [data-go="help"]'); m.page.wait_for_timeout(150); r3 = m.ev("U.r"); m.close()
+    m.page.tap('#hd [data-a="menu"]'); m.page.wait_for_timeout(150); m.page.tap('#layer [data-go="help"]'); m.page.wait_for_timeout(150); r3 = m.ev("U.r"); m.close()
     ok = (r1, r2, r3, pal) == ("plan", "log", "help", True)
     return ("PASS" if ok else "FAIL"), f"hiir→{r1}, klaviatuur Enter→{r2}, Ctrl+K palett={pal}, puude (mobiil) tap→{r3}"
 
@@ -313,7 +313,7 @@ def D2():
     a.page.click('[data-a="import"]'); a.page.fill("#tx", json.dumps(evil)); a.page.click('[data-a="importok"]'); a.page.click('[data-a="confirmok"]')
     r = a.ev("({lat:S.plan.lat,lon:S.plan.lon,alt:S.plan.alt,radius:S.plan.radius,opWind:S.limits.opWind,logs:S.log.length,dur:S.log[0].dur,llat:S.log[0].lat,bats:S.log[0].bats,gates:S.log[0].gates,contacts:S.contacts,theme:S.theme,chk:S.chk})")
     a.close()
-    ok = big_unchanged and r["lat"] == "" and r["lon"] == "" and r["alt"] == 500 and r["radius"] == 0 and r["opWind"] == 12 and r["logs"] == 1 and r["dur"] == 86400 and r["llat"] == "" and r["bats"] == 20 and r["gates"] == {} and r["contacts"] == [["Hädaabi", "112"]] and r["theme"] == "tactical" and r["chk"] == {}
+    ok = big_unchanged and r["lat"] == "" and r["lon"] == "" and r["alt"] == 500 and r["radius"] == 0 and r["opWind"] == 12 and r["logs"] == 1 and r["dur"] == 86400 and r["llat"] == "" and r["bats"] == 20 and r["gates"] == {} and r["contacts"] == [["Hädaabi", "112"]] and r["theme"] == "v12" and r["chk"] == {}
     return ("PASS" if ok else "FAIL"), f"2,1 MB import tagasi lükatud, andmed muutmata={big_unchanged}; vigased väärtused normaliseeriti: {json.dumps(r, ensure_ascii=False)}"
 
 def D3():
@@ -354,10 +354,10 @@ def D5():
 
 def D6():
     a = app(); a.page.goto(f"http://127.0.0.1:{a.port}/m4t/manifest.webmanifest")
-    a.ev("async()=>{await caches.open('teine-rakendus-v1');await caches.open('m4t-neoon-2026.11.21-9');await caches.open('m4t-2026.12.14-v10');localStorage.setItem('m4t.neoon.v1',JSON.stringify({v:1,intro:true,plan:{name:'Säilib'}}))}")
+    a.ev("async()=>{await caches.open('teine-rakendus-v1');await caches.open('m4t-neoon-2026.11.21-9');await caches.open('m4t-2026.12.14-v10');await caches.open('m4t-2026.12.14-v11');localStorage.setItem('m4t.neoon.v1',JSON.stringify({v:1,intro:true,plan:{name:'Säilib'}}))}")
     a.page.goto(f"http://127.0.0.1:{a.port}/m4t/index.html"); a.page.wait_for_timeout(2500)
     r = a.ev("async()=>({keys:await caches.keys(),name:S.plan.name,ls:!!localStorage.getItem('m4t.neoon.v1')})"); a.close()
-    ok = "teine-rakendus-v1" in r["keys"] and "m4t-neoon-2026.11.21-9" not in r["keys"] and "m4t-2026.12.14-v10" not in r["keys"] and "m4t-2026.12.14-v11" in r["keys"] and r["name"] == "Säilib"
+    ok = "teine-rakendus-v1" in r["keys"] and "m4t-neoon-2026.11.21-9" not in r["keys"] and "m4t-2026.12.14-v10" not in r["keys"] and ("m4t-" + re.search(r'version:"([^"]+)"', open(f"{ROOT}/meta.js").read()).group(1)) in r["keys"] and len([k for k in r["keys"] if k.startswith("m4t-")]) == 1 and r["name"] == "Säilib"
     return ("PASS" if ok else "FAIL"), f"puhvrid pärast aktiveerimist: {r['keys']}; kasutaja andmed alles (plan.name={r['name']!r})"
 
 def D7():
@@ -401,17 +401,19 @@ def lum(h):
 def cr(a, b):
     la, lb = sorted([lum(a), lum(b)], reverse=True); return (la + 0.05) / (lb + 0.05)
 def E3():
-    a = app(); a.open()
-    v = a.ev("()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['bg','surface','screen','ink','ink-muted','screen-ink','screen-muted','accent','ok','warn','stop','stop-ink','on-ok','on-accent-fill','accent-fill','unknown','on-stop'].map(k=>[k,s.getPropertyValue('--'+k).trim()]))}")
-    theme = a.ev("document.documentElement.dataset.theme"); a.close()
-    pairs = [("ink", "bg"), ("ink", "surface"), ("ink-muted", "surface"), ("ink-muted", "bg"), ("screen-ink", "screen"), ("screen-muted", "screen"), ("warn", "screen"), ("warn", "surface"),
-             ("ok", "screen"), ("ok", "surface"), ("stop-ink", "surface"), ("accent", "surface"), ("unknown", "surface"), ("on-ok", "ok"), ("on-accent-fill", "accent-fill"), ("on-stop", "stop")]
-    res = {f"{x}/{y}": round(cr(v[x], v[y]), 2) for x, y in pairs}
-    low = {k: r for k, r in res.items() if r < 4.5}
-    big = round(cr(v["stop"], v["surface"]), 2)
-    res["stop/surface (ainult täitevärv ja suur tekst, nõue ≥3)"] = big
-    if big < 3: low["stop/surface"] = big
-    return ("FAIL" if low else "PASS"), f"teema {theme}, WCAG kontrastsus (tekst ≥4,5): {res}" + (f"; alla 4,5: {low}" if low else "")
+    out, low = {}, {}
+    for md in ["day", "night"]:
+        a = app(); a.open(); a.ev(f"S.mode='{md}';render()")
+        v = a.ev("()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['bg','surface','screen','ink','ink-muted','screen-ink','screen-muted','accent','ok','warn','stop','stop-ink','on-ok','on-accent-fill','accent-fill','unknown','on-stop','on-warn'].map(k=>[k,s.getPropertyValue('--'+k).trim()]))}")
+        a.close()
+        pairs = [("ink", "bg"), ("ink", "surface"), ("ink-muted", "surface"), ("ink-muted", "bg"), ("screen-ink", "screen"), ("screen-muted", "screen"), ("warn", "screen"), ("warn", "surface"),
+                 ("ok", "screen"), ("ok", "surface"), ("stop-ink", "surface"), ("accent", "surface"), ("unknown", "surface"), ("on-ok", "ok"), ("on-accent-fill", "accent-fill"), ("on-stop", "stop"), ("on-warn", "warn")]
+        res = {f"{x}/{y}": round(cr(v[x], v[y]), 2) for x, y in pairs}
+        big = round(cr(v["stop"], v["surface"]), 2); res["stop/surface (täide, ≥3)"] = big
+        for k, r in res.items():
+            if r < (3 if k.startswith("stop/surface") else 4.5): low[md + " " + k] = r
+        out[md] = res
+    return ("FAIL" if low else "PASS"), f"päev ja öö, WCAG kontrastsus (tekst ≥4,5; põhitekst ink/bg päeval {out['day']['ink/bg']}): {out}" + (f"; alla nõude: {low}" if low else "")
 
 def E4():
     a = app(); a.open(); a.page.keyboard.press("Tab"); a.page.keyboard.press("Tab"); a.page.wait_for_timeout(100)
@@ -464,10 +466,10 @@ def F2():
 def F3():
     a = sw_app(); a.ev(FILL); a.page.wait_for_timeout(300)
     a.ctx.set_offline(True); a.page.reload(); a.page.wait_for_timeout(1200)
-    r = a.ev("[document.querySelector('#hd').innerText.includes('VÕRGUTA'),!!document.querySelector('#main').innerText,S.plan.name]")
+    r = a.ev("[document.querySelector('#hd').innerText.toLowerCase().includes('võrguta'),!!document.querySelector('#main').innerText,S.plan.name]")
     a.ev("go('wx')"); t = a.ev("document.querySelector('#main').innerText"); a.close()
     ok = r[0] and r[1] and r[2] == "Testala" and "Võrguühendus puudub" in t
-    return ("PASS" if ok else "FAIL"), f"võrguta värskendus: leht laadis puhvrist={r[1]}, päises VÕRGUTA={r[0]}, andmed alles={r[2]!r}, ilmavaates võrguta teade={'Võrguühendus puudub' in t}"
+    return ("PASS" if ok else "FAIL"), f"võrguta värskendus: leht laadis puhvrist={r[1]}, päises „Võrguta“ märk={r[0]}, andmed alles={r[2]!r}, ilmavaates võrguta teade={'Võrguühendus puudub' in t}"
 
 def F4():
     vv = re.search(r'version:"([^"]+)"', open(f"{ROOT}/meta.js").read()).group(1)
@@ -489,6 +491,80 @@ def F7():
     ok = "Tagasipööramine" in t
     return ("PASS" if ok else "FAIL"), "CHANGELOG.md sisaldab tagasipööramise juhist" if ok else "puudub"
 
+# ---------- G: v11.1 tööjaam (olekuriba, külgmenüü, infopaneel, hoiatused, teemad) ----------
+def G1():
+    a = app(width=1440, height=900); a.open()
+    items = a.ev("[...document.querySelectorAll('#nav button')].filter(b=>b.offsetParent).map(b=>b.dataset.go||b.dataset.a)")
+    seen = {}
+    for k in items:
+        sel = f'#nav [data-go="{k}"]' if k != "navinc" else '#nav [data-a="navinc"]'
+        a.page.click(sel); a.page.wait_for_timeout(120)
+        seen[k] = [a.ev("U.r"), a.ev("U.lf||''")]
+    a.close()
+    m = app(width=390, height=844, mobile=True); m.open()
+    mob = m.ev("[...document.querySelectorAll('#nav button')].filter(b=>b.offsetParent).map(b=>[b.dataset.go,Math.round(b.getBoundingClientRect().height)])")
+    m.page.tap('#hd [data-a="menu"]'); m.page.wait_for_timeout(150)
+    menu = m.ev("[...document.querySelectorAll('#layer .mnb')].map(b=>b.dataset.go||b.dataset.a)"); m.close()
+    want = ["ready", "plan", "wx", "air", "risk", "chk", "flight", "log", "navinc", "help", "settings"]
+    ok = (items == want and all(v[0] == (k if k != "navinc" else "log") for k, v in seen.items()) and seen["navinc"][1] == "inc"
+          and sorted(x[0] for x in mob) == sorted(["plan", "ready", "flight", "log"]) and all(x[1] >= 56 for x in mob) and {"help", "settings", "navinc"} <= set(menu))
+    return ("PASS" if ok else "FAIL"), f"lauaarvutis {len(items)} moodulit, iga klõps avas õige vaate; Intsidendid → päevik filtriga '{seen['navinc'][1]}'; telefonis 4 nuppu (kõrgus px) {mob}; päise menüüs {menu}"
+
+def G2():
+    q = "[...document.querySelectorAll('#hd .sbi')].map(b=>[b.dataset.k,[...b.classList].find(c=>c.startsWith('ts-')).slice(3),b.getAttribute('aria-label')])"
+    a = app(width=1440, height=900, geo=False); a.open(); s0 = a.ev(q)
+    a.ev("S.plan.lat='58.6';S.plan.lon='25.2';S.plan.locSrc='käsitsi';S.plan.locAt=now();S.plan.date=localDate();S.plan.time=hhmm(now());render()")
+    s1 = a.ev(q); a.close()
+    b = app(width=1440, height=900); b.om_mode = "500"; b.open()
+    b.ev("S.plan.lat='58.6';S.plan.lon='25.2';S.plan.locSrc='käsitsi';S.plan.locAt=now();S.plan.date=localDate();S.plan.time=hhmm(now());go('wx')")
+    b.page.click('[data-a="omfetch"]'); b.page.wait_for_timeout(1200); s2 = b.ev(q); b.close()
+    k = lambda s, n: next(x[1] for x in s if x[0] == n)
+    ok = (k(s0, "gps") == "na" and k(s0, "wx") == "na" and k(s0, "air") == "unv" and k(s0, "store") == "on"
+          and k(s1, "gps") == "unv" and k(s2, "wx") == "err" and all(x[1] != "ver" for x in s0 + s1 + s2 if x[0] == "air") and all(x[2] for x in s0))
+    return ("PASS" if ok else "FAIL"), f"algolek {[(x[0],x[1]) for x in s0]}; käsitsi asukoht → GPS {k(s1,'gps')}; Open-Meteo 500 → ilm {k(s2,'wx')}; kontrollimata andmestik pole kunagi 'ver'; igal ikoonil on aria-label (nt {s0[2][2]!r})"
+
+def G3():
+    a = app(width=390, height=844, mobile=True); a.open(); a.ev("go('settings')")
+    txt = a.ev("document.querySelector('#sysdata')?.innerText||''"); a.close()
+    need = ["Andmeallikad", "Õhuruumi andmestiku kontroll", "Süsteem", "AIP AMDT", "Ametlikult kontrollimata", "Olekute tähendus"]
+    miss = [n for n in need if n not in txt]
+    return ("FAIL" if miss else "PASS"), f"Seaded → „Andmed ja süsteem“: puuduvad plokid={miss or 'pole'}"
+
+def G4():
+    a = app(width=390, height=844, mobile=True, geo=False); a.open()
+    t = a.ev("[...document.querySelectorAll('[data-area=al] .alb')].map(b=>b.className.replace('alb ','')+': '+b.innerText.replace(/\\s+/g,' ').trim())")
+    rows = a.ev("[...document.querySelectorAll('.gl4 .gr')].map(b=>[b.dataset.g,Math.round(b.getBoundingClientRect().height)])")
+    main = a.ev("document.querySelector('#main').innerText"); nx = a.ev("document.querySelector('.nx')?.innerText.trim()")
+    over = a.ev("document.documentElement.scrollWidth>innerWidth"); a.close()
+    ok = any("Asukoht puudub" in x for x in t) and not any("Salvestamine" in x for x in t) and "ametlikult kontrollimata" in main and [r[0] for r in rows] == ["wx", "air", "risk", "chk"] and all(r[1] >= 56 for r in rows) and nx == "Lisa asukoht" and not over
+    return ("PASS" if ok else "FAIL"), f"avakuva (390 px, värske olek): read {rows}; järgmine samm „{nx}“; hoiatused {t}; andmestiku märge nähtav={'ametlikult kontrollimata' in main}; ülevoolu pole={not over}"
+
+def G5():
+    out = {}
+    for md in ["day", "night"]:
+        for w, m in [(1920, False), (390, True)]:
+            a = app(width=w, height=900, mobile=m); a.open(); a.ev(f"S.mode='{md}';render()")
+            bad = []
+            for v in ["ready", "plan", "wx", "air", "risk", "chk", "flight", "log", "help", "settings"]:
+                a.ev(f"go('{v}')"); a.page.wait_for_timeout(120)
+                if a.ev("document.documentElement.scrollWidth>innerWidth||document.querySelector('#main').scrollWidth>innerWidth"): bad.append(v)
+            out[f"{md}@{w}"] = [bad, len(a.pageerrors), a.ev("document.documentElement.dataset.mode")]
+            a.close()
+    ok = all(not v[0] and v[1] == 0 and v[2] == k.split("@")[0] for k, v in out.items())
+    return ("PASS" if ok else "FAIL"), f"režiim@laius: [ülevooluga vaated, lehe vead, rakendatud režiim] {out}"
+
+def G6():
+    a = app(width=390, height=844, mobile=True); a.open()
+    a.ev("S.plan.lat='58.385';S.plan.lon='24.497';S.plan.locSrc='käsitsi';S.plan.locAt=now();S.mode='auto';S.modeOv=null;render()")
+    r = a.ev("(()=>{const s=sunEv(58.385,24.497,Date.parse('2026-12-14T12:00:00Z')),j=sunEv(58.385,24.497,Date.parse('2026-06-21T12:00:00Z')),p=sunEv(69.9,25,Date.parse('2026-06-21T12:00:00Z'));const f=t=>new Date(t).toISOString().slice(11,16);return{dec:[f(s.rise),f(s.set)],jun:[f(j.rise),f(j.set)],polar:p.polar,mode:document.documentElement.dataset.mode,expect:modeNow()}})()")
+    m0 = r["mode"]; a.page.tap('#hd [data-a="mode"]'); a.page.wait_for_timeout(150)
+    m1 = a.ev("[document.documentElement.dataset.mode,!!S.modeOv,S.modeOv&&S.modeOv.until>now()]"); a.close()
+    # Pärnu 14.12: tõus ~07:10Z, loojang ~13:25Z; 21.06: tõus ~01:15Z, loojang ~19:35Z (±10 min)
+    mm = lambda s: int(s[:2]) * 60 + int(s[3:])
+    near = lambda x, y: abs(mm(x) - mm(y)) <= 10
+    ok = near(r["dec"][0], "07:10") and near(r["dec"][1], "13:25") and near(r["jun"][0], "01:15") and near(r["jun"][1], "19:35") and r["polar"] == "day" and m0 == r["expect"] and m1[0] != m0 and m1[1] and m1[2]
+    return ("PASS" if ok else "FAIL"), f"päike Pärnu 14.12 {r['dec']} UTC, 21.06 {r['jun']} UTC, polaaröö/-päev={r['polar']}; automaatne režiim={m0}; lüliti → {m1[0]} kuni järgmise tõusu/loojanguni={m1[2]}"
+
 TESTS = [("A1", "Avaneb alamteel ilma JS-vigadeta", A1), ("A2", "Kõik vaated avanevad", A2), ("A3", "Navigatsioon hiir/puude/klaviatuur", A3),
  ("A4", "GPS keelatud: kasutatav + põhjus", A4), ("A5", "Käsitsi koordinaadid ja vigase sisendi tagasilükkamine", A5), ("A6", "Kontrollnimekiri säilib värskendusel", A6),
  ("A7", "Lennuaeg ja päevikukirje", A7), ("A8", "CSV ja print/PDF väljad", A8), ("A9", "Intsident seotud lennuga", A9), ("A10", "JSON eksport/import, vigane ei riku", A10),
@@ -502,7 +578,10 @@ TESTS = [("A1", "Avaneb alamteel ilma JS-vigadeta", A1), ("A2", "Kõik vaated av
  ("E1", "360 px ilma horisontaalse kerimiseta", E1), ("E2", "Puutealad ≥ 44 px", E2), ("E3", "Kontrast", E3), ("E4", "Nähtav fookus", E4), ("E5", "Dialoogi fookus", E5),
  ("E6", "prefers-reduced-motion", E6), ("E7", "Olek mitte ainult värviga", E7),
  ("F1", "Ressursid alamteel", F1), ("F2", "Manifest, ikoonid, start_url", F2), ("F3", "Offline teade", F3), ("F4", "CHANGELOG ja versioon", F4),
- ("F5", "Diffis pole ootamatuid kustutusi/binaare", F5), ("F6", "Eraldi haru ja PR", F6), ("F7", "Tagasipööramise juhis", F7)]
+ ("F5", "Diffis pole ootamatuid kustutusi/binaare", F5), ("F6", "Eraldi haru ja PR", F6), ("F7", "Tagasipööramise juhis", F7),
+ ("G1", "Menüü: lauaarvutis kõik moodulid, telefonis 4 + menüü", G1), ("G2", "Päise olekuikoonid näitavad tegelikku olekut", G2), ("G3", "Andmed ja süsteem seadetes", G3),
+ ("G4", "Avakuva: neli kontrolli, järgmine samm, hoiatused", G4), ("G5", "Päev ja öö: kõik vaated ilma ülevoolu ja vigadeta", G5),
+ ("G6", "Päikese järgi režiim ja lüliti", G6)]
 
 if __name__ == "__main__":
     only = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None

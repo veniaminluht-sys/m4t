@@ -2,6 +2,65 @@
 
 Kõik olulised muudatused dokumenteeritakse siin.
 
+## [2026.12.14-v12] — haru `feature/v12-final-visual`
+
+Lõplik kujundus, mis lähtub telefonist välitingimustes: päike, kindad, üks käsi vaba. Suund on lennunduse professionaalne tööriist: rahulik, selge ja suurte numbritega. Kujundusotsused on läbi arutatud omanikuga (14.12.2026).
+
+### Added
+- **Päeva- ja öörežiim.** Päeval on hele merehall taust, valged kaardid ja peaaegu must tekst, ilma klaasi ja varjudeta (põhiteksti kontrast 15,6:1). Öösel on **cyberpunk-klaas**: päris klaaspaneelid hägustusega sügava merevärvi gradientvalguse (tsüaan, magenta) kohal, õhukesed helendavad tsüaanservad, aktiivsel valikul magentavihje ja otsuse kirjal kerge neoonkuma. Olekuvärvid (OK, hoiatus, stopp) on ilma kumata ja eraldi, valget pinda pole. Kui brauser hägustust ei toeta või kasutaja on valinud väiksema läbipaistvuse, on pinnad läbipaistmatud. Omanik valis selle 14.12.2026 häkkeri/terminali stiili asemel, sest see jätab olekuvärvid eristatavaks.
+- **Automaatne vahetus päikese järgi.** Päikesetõus ja -loojang arvutatakse telefonis plaani asukoha järgi, ilma võrguta. Päises on päikese/kuu lüliti, mis kehtib kuni järgmise tõusu või loojanguni. Seadetes on valikud automaatne, päev, öö ja telefoni järgi.
+- **Uus avakuva.** Üleval on otsus suurelt koos põhjusega ja väike skoobiskeem. All on neli kontrolli suurte ridadena (olek ja peamine väärtus) ning üks nupp järgmise sammu jaoks, näiteks „Lisa asukoht“, „Kinnita ilm“ või „Lõpeta kontroll-leht“. Lennuvaatesse saab ka kontrolle lõpetamata (endine stardi kinnitus). Hoiatusi näidatakse ainult siis, kui need ei ole juba näha nelja kontrolli ridadel.
+- **Uus kontroll-leht.** Kogu rida on üks puuteala. Paremal on eraldi ✕ probleemi märkimiseks. Rühmad on kokkuvolditavad ja lõpetatud rühm volditakse ise kokku. Ülal on kleepuv edenemisriba.
+- **Lennuvaade.** Taimer on suur ja selle all on aku aja riba ning „aega alles“. Need muutuvad merevaigukollaseks 5 minutit enne plaanitud aku aja lõppu ja punaseks selle lõppedes. Märkenupud on suured. Lennu ajal ei kustu ekraan, kui brauser seda toetab (Screen Wake Lock), ja telefonis on alumine riba peidus.
+- **Menüü.** Telefonis on all neli nuppu (Plaan, Valmidus, Lend, Päevik). Juhend, Seaded, Intsidendid, Otsing ja režiimi vahetus on päise menüüs. Lauaarvutis on vasakul kõik moodulid.
+- **Seaded → „Andmed ja süsteem“.** Siin on andmeallikad, õhuruumi andmestiku kontroll, diagnostika ja olekute selgitus (varem v11.1 paremas infopaneelis).
+- Testid G1–G6: menüü, päise olekud, andmed seadetes, avakuva, päeva- ja öörežiimis ülevoolu puudumine ning päikese arvutus koos lülitiga. E3 kontrollib nüüd kontrasti mõlemas režiimis.
+
+### Changed
+- Palett on merevägi. Aktsent on öösel tsüaan #00B8D9 ja päeval petrool #00668A. Roheline, merevaigukollane ja punane on ainult olekute jaoks. Nurgad on teravad (2 px).
+- Inter on kõigi tekstide jaoks ja JetBrains Mono ainult numbritele ja koordinaatidele. Suurtähtedega mono-silte enam ei ole. Väikseim tekst on 14 px, puutealad vähemalt 48 px ning peamised read ja nupud 56–72 px.
+- Kaunistused (kärjed, joonlauad, nummerdused, raaminurgad, klaasiefekt paneelidel) on eemaldatud. Iseloomu annavad otsuse kirjatüüp (öösel kontuuriga), mono-numbrid ja skoobiskeem.
+- Aku hoiatus tuleb 5 minutit (varem 2 minutit) enne plaanitud aku aja lõppu.
+- Service workeri puhver on `m4t-2026.12.14-v12`.
+
+### Removed
+- Teemad Taktikaline klaas, Antratsiit, Neoon ja Grafiit ning nende stiilid (umbes 18 kB CSS-i). Salvestatud teema viiakse üks kord režiimile „automaatne“. Andmed ei muutu.
+- Elava kärjetausta valik seadetest.
+- Töölaua paneelid (ilmaruudustik, tsoonide nimekiri, riskiriba, ajajoon, süsteemipaneel) avakuvalt. Sama info on moodulites ja seadetes.
+
+### Ei muutunud
+- Väravate loogika (24 stsenaariumi on identsed v11-ga), `zones.js`, hädaabinumbrid, andmeskeem ja salvestusvõti, eksport (CSV, print/PDF, JSON) ja CSP.
+
+### Rollback
+- `git revert` selle haru ühendamise commit'ile. Andmeid see ei mõjuta. Kui omanik soovib vana kujundust, on see versioonis v11 (`main` enne ühendamist).
+
+## [2026.12.14-v11.1] — haru `feature/v11-tactical-glass`
+
+### Added
+- **Olekuriba päises** (laius ≥1180 px): versioon, GPS, ilm, õhuruumi andmestik, kohalik salvestus, kuupäev ja kohalik kellaaeg ning UTC. Kitsamal ekraanil on samad neli olekut juhtimistöölaua ülaosas.
+- **Usaldusolekud.** Iga andmeallika juures on üks kuuest olekust: kontrollitud, kontrollimata, aegunud, puudub, viga või töötab. Olekut eristab ikooni kuju, värv ja ekraanilugejale loetav nimi, nii et see ei sõltu ainult värvist. Kontrollimata õhuruumi andmestik ei saa kunagi olekut „kontrollitud”.
+- **Külgmenüü lauaarvutis** sisaldab kõiki mooduleid rühmades Ettevalmistus, Operatsioon ja Süsteem: Juhtimine, Lennuplaan, Ilm, Õhuruum, Riskid, Kontroll-leht, Lend, Lennupäevik, Intsidendid, Juhend ja Seaded. Väravate juures on oleku märk. Telefonis jääb alumisele ribale viis põhietappi.
+- **Parem infopaneel** (laius ≥1600 px): andmeallikad koos allika ja ajaga, õhuruumi andmestiku kontroll (väljaanne, kehtivus, kontrollija, AIRAC-tsükkel), süsteemi diagnostika (versioon, salvestus, fotod, võrk, võrguta puhver), viimased sündmused ja olekute selgitus. Kitsamal ekraanil on sama sisu töölaual paneelina „Andmeallikad ja süsteem”.
+- **Operatiivsed hoiatused** töölaual. Need tuletatakse ainult väravatest, plaanist ja süsteemi olekust, näiteks puuduv asukoht, kontrollimata andmestik, aegunud või ebaõnnestunud ilm, liiga vähe akusid, kõrgus üle 120 m, võrguta olek või salvestustõrge. Iga hoiatus avab vastava mooduli.
+- Kiirvalikud: Plaan, Ilm, Kontroll-leht, Päevik.
+- Testid G1–G5: külgmenüü, olekuriba, infopaneel, hoiatused ja kõik teemad.
+
+### Changed
+- Taktikalise teema palett vastab juhisele: pind #141C26, klaas rgba(20,29,41,.62), teine klaas rgba(30,42,56,.48), servad rgba(180,205,225,.13), teine aktsent #6C91A8, tekst #E8EDF2 / #91A0AE / #5E6C7A. Kõige tuhmimat tooni kasutatakse ainult kaunistusena, mitte loetava teksti jaoks.
+- Klaas on neljas kihis: raam (päis, menüü, infopaneel), paneel, sisemine rida ja dialoog. Igal kihil on oma läbipaistvus ja hägusus. Kui brauser `backdrop-filter`'it ei toeta või kasutaja on valinud väiksema läbipaistvuse (`prefers-reduced-transparency`), kasutatakse läbipaistmatut pinda.
+- Taust: insenerivõrk, registreerimismärgid, ehitusjooned ja pehme valgus. See on liikumatu ja tuhm.
+- Igal mooduli päisel on indeks (M4T / 01 …) ja mõõtejoon.
+- Service workeri puhver on `m4t-2026.12.14-v11.1`.
+
+### Fixed
+- Lauaarvuti külgmenüüs ei kuvatud seadete nuppu: CSS-i järjekorra viga, mis oli olemas alates v10-st.
+
+### Ei muutunud
+- Väravate loogika, otsused (24 stsenaariumi on identsed v11-ga), `zones.js`, hädaabinumbrid, salvestusvõti ja andmeskeem, eksport (CSV, print/PDF, JSON) ja CSP.
+
+### Rollback
+- `git revert` selle haru ühendamise commit'ile. Andmeid see ei mõjuta, sest salvestuse skeem ei muutunud.
+
 ## [2026.12.14-v11] — haru `feature/m4t-tactical-glass`
 
 ### Added
