@@ -2,6 +2,36 @@
 
 Kõik olulised muudatused dokumenteeritakse siin.
 
+## [2026.12.15-v13] — haru `feature/m4t-v13-field` · „Väli”
+
+Ehitatud v12 (lõplik kujundus) peale. Eesmärk: vähem klõpse ja vähem arvamist välitingimustes. Väravate loogika jäi samaks: `tests/probe.py` annab kõigis 24 stsenaariumis sama otsuse kui v12. Erinevus on ainult kontroll-lehe punktide arvus (29 → 31).
+
+### Added
+- **Treeninglend**: uus mall, 12 harjutust edukriteeriumidega ja 6 harjutusega põhikomplekt. Harjutuste valik on plaanis. Lennuvaates märgitakse iga harjutuse tulemus (Tehtud / Osaliselt / Jäi ära). Märkimata harjutus läheb päevikusse kui „Jäi ära”. Päevikus on filter Treening ja kokkuvõte (lende ja aeg), CSV-s veerud `mall` ja `harjutused`.
+- **Asukoha kiirsisestus avakuval**: kui asukoht puudub, on järgmise sammu kohal GPS-nupp, koordinaatide väli ning salvestatud ja varasemate lendude kohad. Plaani ei pea avama.
+- **Koordinaadid** (`geo.js`, arvutus seadmes): MGRS (WGS84) ja L-EST97 (EPSG:3301, X = põhi, Y = ida). Neid saab kleepida ja need kuvatakse plaanis ja SOS-aknas. „Kopeeri” annab kraadid, MGRS-i ja L-EST97. Täpsus on kontrollitud sõltumatute teekide vastu (`tests/geo_check.py`: pyproj, mgrs, astral), viga alla 1 mm.
+- **Salvestatud kohad** (kuni 30, ainult seadmes).
+- **Tuul lennukõrgusel**: Open-Meteo 10/80/120 m mudeltuul interpoleeritakse logaritmiliselt plaani kõrgusele. Üle 12 m/s annab punase ilmavärava.
+- **Õhuniiskus ja jäätumine**: kui temperatuur on −10…+3 °C ja niiskus ≥ 90 %, on hoiatus.
+- **Valgus**: tsiviilhämarik arvutatakse plaani asukoha ja kellaaja järgi. Kui lend jääb väljapoole tsiviilhämarikku, on ilmaväravas hoiatus.
+- **Talvised kontrollpunktid**: „Kerel, propelleritel ja anduritel pole jääd, lund ega kondensaati” ja „Jäätumisoht hinnatud”.
+- **Operatsiooni andmed**: kategooria (riiklik / A1-A3 / A2 / erikategooria) ja nähtavus (VLOS / EVLOS / BVLOS). Need lähevad päevikusse ja CSV-sse. Vihjed: VLOS üle 500 m, BVLOS avatud kategoorias, üle 120 m, EVLOS ilma vaatlejata.
+- **Malli riskisoovitused**: soovitus on nähtav iga riski juures. Nupp täidab ainult hindamata read. Kinnitab alati piloot.
+- Testid H1–H6 ja `tests/geo_check.py`.
+
+### Changed
+- Kella juures on ajavöönd (EET/EEST), plaani kellaaja juures samuti.
+- Avakuva õhuruumi real: kui andmestik on AIRAC-tsüklist maas, on kirjas, mitu tsüklit, ja et Droonikaart ning NOTAM-id on kohustuslikud.
+- Korduvad sündmused koondatakse üheks kirjeks loenduriga. Plaani kuupäeva nihutamine logitakse ainult kuupäeva vahetusel.
+- Akude arvutuses on varuaku kirjas („sh 1 varuaku”).
+- Service workeri puhver on nüüd `m4t-2026.12.15-v13`, `geo.js` on puhvris.
+
+### Ei muutunud
+- v12 kujundus ja päeva/öö režiim, `zones.js` (SHA-256 sama), CSP, salvestusvõti ja andmeskeem (`v:1`, uued väljad on lisanduvad ja neid kontrollitakse importimisel). Vanad ekspordid impordivad (test H6).
+
+### Rollback
+- Tagasipööramine: `git revert` selle haru ühendamise commit'ile. Andmed jäävad alles. Uued väljad (kohad, harjutused, kategooria) jäävad salvestusse, aga v12 ignoreerib neid.
+
 ## [2026.12.14-v12] — haru `feature/v12-final-visual`
 
 Lõplik kujundus, mis lähtub telefonist välitingimustes: päike, kindad, üks käsi vaba. Suund on lennunduse professionaalne tööriist: rahulik, selge ja suurte numbritega. Kujundusotsused on läbi arutatud omanikuga (14.12.2026).

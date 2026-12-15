@@ -10,11 +10,20 @@ Droonikäitaja töövahend DJI Matrice 4T lendude ettevalmistuseks ja dokumentee
 | `index.html` | Kasutajaliides ja stiilid (CSP meta-elemendis) |
 | `meta.js` | **Andmestike metaandmed ja kontrolli staatus**, AIRAC-tsükli arvutus |
 | `zones.js` | Õhuruumi alad (lähtekoodi järgi eAIP AIP AMDT 09/2026), **ametlikult kontrollimata** |
+| `geo.js` | Koordinaadid (MGRS, L-EST97, UTM) ning päikesetõus, -loojang ja hämarik. Arvutus toimub seadmes. |
 | `app.js` | Rakenduse loogika ja vaated |
 | `sw.js` | Service worker (võrguta töö) |
 | `fonts/` | Inter ja JetBrains Mono (woff2, SIL OFL 1.1, litsentsid kaasas), serveeritakse samast päritolust |
 | `tests/` | Automaatsed vastuvõtutestid (vt `tests/README.md`) |
 | `TEST_RESULTS.md`, `CHANGELOG.md`, `SECURITY.md` | Testitulemused, muudatused, turvalisus |
+
+## Põhivõimalused
+- **Valmidus**: GO/NO-GO otsus nelja värava järgi (ilm, õhuruum, riskid, kontroll-leht) ja üks nupp järgmise sammu jaoks. Asukoha saab lisada otse avakuvalt.
+- **Plaan**: mallid (sh **Treeninglend** koos harjutustega), asukoht GPS-ist, kraadides, MGRS-is või L-EST97-s, salvestatud kohad, kategooria ja nähtavus.
+- **Ilm**: Open-Meteo, tuul lennukõrgusel, jäätumise hoiatus, valgus ja hämarik.
+- **Lend**: lennuaeg, märked fotodega, treeningu harjutuste märkimine.
+- **Päevik**: otsing, filtrid (sh Treening), CSV, print/PDF, intsidendi raport.
+- **SOS**: hädaolukordade sammud ja ametlikud numbrid, asukoht MGRS-is.
 
 ## Kujundus ja režiimid
 Kujundus lähtub telefonist välitingimustes: suured puutealad, kõrge kontrast ja vähe elemente.
