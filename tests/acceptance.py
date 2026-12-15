@@ -7,6 +7,8 @@ from harness import App
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get("M4T_BASELINE", os.path.join(ROOT, "..", "baseline"))
 PORT = [8900]
+CUR_CACHE = re.search(r'C=PREFIX\+"([^"]+)"', open(os.path.join(ROOT, "sw.js")).read()).group(1)
+CUR_CACHE = "m4t-" + CUR_CACHE
 R = []
 
 def rec(tid, name, status, evidence):
@@ -278,9 +280,13 @@ def C4():
 def C5():
     g = lambda f: re.search(r'Content-Security-Policy" content="([^"]+)"', open(f, encoding="utf-8").read()).group(1)
     b, n = g(f"{BASE}/index.html"), g(f"{ROOT}/index.html")
-    same = b == n.replace(" font-src 'self';", "")
-    ok = same and "unsafe-eval" not in n and re.search(r"connect-src ([^;]+)", n).group(1) == "https://api.open-meteo.com"
-    return ("PASS" if ok else "FAIL"), f"CSP võrreldes baasversiooniga: ainus lisandus on font-src 'self' (oma päritolu fondid, väliseid hoste pole) = {same}; connect-src: {re.search(r'connect-src ([^;]+)', n).group(1)}; unsafe-eval puudub={'unsafe-eval' not in n}"
+    d = lambda c: {x.split()[0]: set(x.split()[1:]) for x in c.split(";") if x.strip()}
+    B, N = d(b), d(n)
+    added = {k: sorted(v - B.get(k, set())) for k, v in N.items() if v - B.get(k, set())}
+    # lubatud on ainult oma päritolu fondid (v11); uusi väliseid hoste ega leevendusi ei tohi tulla
+    bad = {k: v for k, v in added.items() if not (k == "font-src" and v == ["'self'"])}
+    ok = not bad and "unsafe-eval" not in n and N.get("connect-src") == {"https://api.open-meteo.com"}
+    return ("PASS" if ok else "FAIL"), f"CSP võrreldes baasversiooniga: lisandused {added or 'puuduvad'}; lubamatud {bad or 'pole'}; connect-src: {sorted(N.get('connect-src', []))}; unsafe-eval puudub={'unsafe-eval' not in n}"
 
 # ---------------------------------------------------------------- D
 XSS = ['<img src=x onerror="window.__x=1">', '"><script>window.__x=2</script>', "<svg onload=window.__x=3>", "javascript:window.__x=4"]
@@ -534,7 +540,7 @@ def G4():
     a = app(width=390, height=844, mobile=True, geo=False); a.open()
     t = a.ev("[...document.querySelectorAll('[data-area=al] .alb')].map(b=>b.className.replace('alb ','')+': '+b.innerText.replace(/\\s+/g,' ').trim())")
     rows = a.ev("[...document.querySelectorAll('.gl4 .gr')].map(b=>[b.dataset.g,Math.round(b.getBoundingClientRect().height)])")
-    main = a.ev("document.querySelector('#main').innerText"); nx = a.ev("document.querySelector('.nx')?.innerText.trim()")
+    main = a.ev("document.querySelector('#main').innerText"); nx = a.ev("(document.querySelector('.nx')||document.querySelector('.nxw .qloc h2'))?.innerText.trim()")
     over = a.ev("document.documentElement.scrollWidth>innerWidth"); a.close()
     ok = any("Asukoht puudub" in x for x in t) and not any("Salvestamine" in x for x in t) and "ametlikult kontrollimata" in main and [r[0] for r in rows] == ["wx", "air", "risk", "chk"] and all(r[1] >= 56 for r in rows) and nx == "Lisa asukoht" and not over
     return ("PASS" if ok else "FAIL"), f"avakuva (390 px, värske olek): read {rows}; järgmine samm „{nx}“; hoiatused {t}; andmestiku märge nähtav={'ametlikult kontrollimata' in main}; ülevoolu pole={not over}"
@@ -565,6 +571,69 @@ def G6():
     ok = near(r["dec"][0], "07:10") and near(r["dec"][1], "13:25") and near(r["jun"][0], "01:15") and near(r["jun"][1], "19:35") and r["polar"] == "day" and m0 == r["expect"] and m1[0] != m0 and m1[1] and m1[2]
     return ("PASS" if ok else "FAIL"), f"päike Pärnu 14.12 {r['dec']} UTC, 21.06 {r['jun']} UTC, polaaröö/-päev={r['polar']}; automaatne režiim={m0}; lüliti → {m1[0]} kuni järgmise tõusu/loojanguni={m1[2]}"
 
+# ---------------------------------------------------------------- H (v13 · väli)
+def H1():
+    a = app(); a.open(); a.ev(FILL); a.ev("go('plan')"); a.page.click('[data-a="tpl"][data-k="train"]'); a.page.wait_for_timeout(150)
+    sel = a.ev("S.plan.ex.slice()")
+    a.ev("go('flight')"); a.page.click('[data-a="run"]'); a.page.wait_for_timeout(300)
+    a.page.click('[data-a="exr"][data-k="hover"][data-v="done"]'); a.page.click('[data-a="exr"][data-k="box"][data-v="part"]')
+    a.page.click('[data-a="stop"]'); a.page.click('[data-a="stopok"]'); a.page.wait_for_timeout(300)
+    l = a.ev("({tpl:S.log[0].tpl,ex:S.log[0].ex,train:isTrain(S.log[0]),csv:logCsv(),filt:(U.lf='train',logFiltered().length),txt:document.querySelector('#main').innerText})"); a.close()
+    ok = (sel == ["pre", "hover", "box", "prec", "rth", "drill"] and l["tpl"] == "train" and l["ex"].get("hover") == "done" and l["ex"].get("box") == "part"
+          and l["ex"].get("pre") == "skip" and l["train"] and l["filt"] == 1 and "harjutused" in l["csv"].split("\n")[0] and "Paigalhõljumine nelja suunda: Tehtud" in l["csv"]
+          and "harjutused" in l["txt"].lower())
+    return ("PASS" if ok else "FAIL"), f"mall → harjutused {sel}; päevikus {l['ex']}; filter Treening={l['filt']}; CSV veerg harjutused olemas"
+
+def H2():
+    a = app(); a.open()
+    r = a.ev("""[['35V LE 53671 74397',58.3859,24.4971],['35VLE5367174397',58.3859,24.4971],['X 6471823 Y 529076',58.3859,24.4971],['529076 6471823',58.3859,24.4971],
+      ['58,3859 24,4971',58.3859,24.4971],['58.3859123, 24.4971123',58.3859123,24.4971123],['35V ZZ 1 1',null,null],['6471823',null,null]].map(([t,la,lo])=>{const c=parseCoords(t);return[t,c?Math.round(c[0]*1e4)/1e4:null,c?Math.round(c[1]*1e4)/1e4:null,la==null?c===null:!!c&&Math.abs(c[0]-la)<2e-5&&Math.abs(c[1]-lo)<2e-5]})""")
+    f = a.ev("coordFmt('58.38590','24.49710')"); a.close()
+    geo = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "geo_check.py"), ROOT], capture_output=True, text=True)
+    ok = all(x[3] for x in r) and f["mgrs"] == "35V LE 53671 74397" and f["lest"] == "X 6471823 · Y 529076" and geo.returncode == 0
+    return ("PASS" if ok else "FAIL"), f"parsimine {[(x[0], x[3]) for x in r]}; esitus {f}; geo_check: {geo.stdout.strip().splitlines()[0] if geo.stdout else geo.stderr[-200:]}"
+
+def H3():
+    a = app(geo=False); a.open(); out = {}
+    out["noloc"] = a.ev("!!document.querySelector('.nxw .qloc #cpaste3')")
+    a.page.fill("#cpaste3", "35V LE 53671 74397"); a.page.click('.qloc [data-a="coordok"]'); a.page.wait_for_timeout(700)
+    out["afterloc"] = a.ev("[S.plan.locSrc, Math.round(num(S.plan.lat)*1e4)/1e4, !!document.querySelector('.nxw .qloc')]")
+    a.ev("S.places=[{n:'Baas',lat:'58.38590',lon:'24.49710'}];S.plan.lat='';S.plan.lon='';render()")
+    out["place"] = a.ev("!!document.querySelector('.qloc [data-a=\"place\"]')")
+    a.page.click('.qloc [data-a="place"]'); a.page.wait_for_timeout(300); out["placed"] = a.ev("[S.plan.name,S.plan.locSrc]"); a.close()
+    ok = out["noloc"] and out["afterloc"][1] == 58.3859 and not out["afterloc"][2] and out["place"] and out["placed"] == ["Baas", "salvestatud koht"]
+    return ("PASS" if ok else "FAIL"), f"asukohata avakuval kiirsisestus={out['noloc']}; MGRS kleebitud → {out['afterloc'][:2]}; salvestatud koht ühe puutega → {out['placed']}"
+
+def H4():
+    a = app(); n = len(a.om["hourly"]["time"])
+    a.om["hourly"].update({"wind_speed_80m": [9.0] * n, "wind_speed_120m": [13.5] * n, "relative_humidity_2m": [95] * n}); a.om["hourly"]["temperature_2m"] = [1.0] * n
+    a.open(); a.ev(FILL)
+    r = {}
+    a.ev("S.plan.alt=40;render()"); r["alt40"] = a.ev("[Math.round(windAt().v*10)/10,wxEval().wa,wxEval().rh]")
+    a.ev("S.plan.alt=120;render()"); r["alt120"] = a.ev("[windAt().v,wxEval().wa,gates().wx.st]")
+    a.ev("S.plan.alt=60;S.plan.time='23:30';S.wx.confirmed=0;render()"); r["night"] = a.ev("[daylight().lvl,daylight().txt]")
+    a.ev("S.plan.time='12:00';render()"); r["day"] = a.ev("[daylight().lvl,daylight().txt]")
+    a.om["hourly"].pop("wind_speed_80m"); a.om["hourly"].pop("wind_speed_120m"); a.ev("omFetch(true)"); a.page.wait_for_timeout(500)
+    r["nofield"] = a.ev("[windAt(),gates().wx.st!=='missing']"); err = a.pageerrors; a.close()
+    ok = (6.9 < r["alt40"][0] < 7.1 and r["alt40"][1] in (0, 1) and r["alt40"][2] == 2 and r["alt120"][1] == 3 and r["alt120"][2] == "stop"
+          and r["night"][0] == 1 and r["day"][0] == 0 and r["nofield"] == [None, True] and not err)
+    return ("PASS" if ok else "FAIL"), f"40 m tuul {r['alt40'][0]} m/s (10 m 3,0 → 80 m 9,0); 120 m 13,5 m/s → ilm {r['alt120'][2]}; niiskus 95 % @1 °C → hoiatus; öö {r['night']}; päev {r['day'][0]}; kõrgustuuleta vastus ohutu={r['nofield']}"
+
+def H5():
+    a = app(); a.open()
+    a.ev("S.ev=[];for(let i=0;i<5;i++)ev('gps','asukoht keelatud','warn');ev('sys','x','ok')")
+    r = a.ev("[S.ev.length,S.ev[1].c,S.ev[1].msg]"); a.close()
+    ok = r[0] == 2 and r[1] == 5
+    return ("PASS" if ok else "FAIL"), f"5 korduvat sündmust → 1 kirje loenduriga ×{r[1]} (sündmusi kokku {r[0]})"
+
+def H6():
+    a = app(); a.open()
+    old = {"v": 1, "intro": True, "plan": {"name": "Vana", "lat": "58.5", "lon": "24.5", "alt": 50}, "log": [{"id": "Labc1", "n": 3, "start": 1.7e12, "dur": 300, "loc": "Vana ala"}],
+           "flight": {"n": 4, "marks": []}, "places": [{"n": "<img src=x>", "lat": "58.1", "lon": "24.1"}, {"n": "vigane", "lat": "999", "lon": "1"}], "ev": [{"t": 1, "k": "sys", "msg": "x", "c": "999999"}]}
+    r = a.ev("o=>{const d=sanitize(o);return[d.plan.cat,d.plan.los,d.plan.ex,d.flight.ex,d.log[0].ex,d.places.length,d.places[0].n,d.ev[0].c]}", old); a.close()
+    ok = r[0] == "state" and r[1] == "vlos" and r[2] == [] and r[3] == {} and r[4] == {} and r[5] == 1 and r[6] == "<img src=x>" and r[7] == 9999
+    return ("PASS" if ok else "FAIL"), f"v11 eksport → vaikeväärtused {r[:5]}; vigane koht välja={r[5] == 1}; loendur piiratud={r[7]}"
+
 TESTS = [("A1", "Avaneb alamteel ilma JS-vigadeta", A1), ("A2", "Kõik vaated avanevad", A2), ("A3", "Navigatsioon hiir/puude/klaviatuur", A3),
  ("A4", "GPS keelatud: kasutatav + põhjus", A4), ("A5", "Käsitsi koordinaadid ja vigase sisendi tagasilükkamine", A5), ("A6", "Kontrollnimekiri säilib värskendusel", A6),
  ("A7", "Lennuaeg ja päevikukirje", A7), ("A8", "CSV ja print/PDF väljad", A8), ("A9", "Intsident seotud lennuga", A9), ("A10", "JSON eksport/import, vigane ei riku", A10),
@@ -581,7 +650,9 @@ TESTS = [("A1", "Avaneb alamteel ilma JS-vigadeta", A1), ("A2", "Kõik vaated av
  ("F5", "Diffis pole ootamatuid kustutusi/binaare", F5), ("F6", "Eraldi haru ja PR", F6), ("F7", "Tagasipööramise juhis", F7),
  ("G1", "Menüü: lauaarvutis kõik moodulid, telefonis 4 + menüü", G1), ("G2", "Päise olekuikoonid näitavad tegelikku olekut", G2), ("G3", "Andmed ja süsteem seadetes", G3),
  ("G4", "Avakuva: neli kontrolli, järgmine samm, hoiatused", G4), ("G5", "Päev ja öö: kõik vaated ilma ülevoolu ja vigadeta", G5),
- ("G6", "Päikese järgi režiim ja lüliti", G6)]
+ ("G6", "Päikese järgi režiim ja lüliti", G6),
+ ("H1", "Treeninglend: mall, harjutused, päevik, CSV", H1), ("H2", "Koordinaadid: MGRS, L-EST97, geo_check", H2), ("H3", "Asukoha kiirsisestus ja salvestatud kohad", H3),
+ ("H4", "Tuul lennukõrgusel, niiskus, valgus", H4), ("H5", "Sündmuste kordused koondatud", H5), ("H6", "Vana eksport ühildub, uued väljad kontrollitud", H6)]
 
 if __name__ == "__main__":
     only = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None
